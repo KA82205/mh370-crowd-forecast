@@ -164,18 +164,25 @@ const onLand = (la, lo) => LAND.some(r => {
 });
 function pinMap(V) {
   mineView = V;
-  const { X, Y } = V, size = V.W < 480 ? 14 : 16, arc = ARC.map(([, lo], i) => [10 + 0.2 * i, lo]);
+  const { X, Y } = V, size = V.W < 480 ? 14 : 16, arc = [[7.8, 108.11], ...ARC.map(([, lo], i) => [10 + 0.2 * i, lo])];      // carried on to the coast of Java
   let g = land(V) + `<path d="M${arc.map(p => V.P(p)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;
-  g += words(X(lonAt(15.5)) - 14, Y(15.5), ['The last signal came', 'from along this line'], size, 'end') + dot(X(PERTH[1]), Y(PERTH[0]), 4.5) + words(X(PERTH[1]) - 10, Y(PERTH[0]) + 5, ['Perth'], size, 'end');
+  const ly = Y(15.5);
+  let lx = X(lonAt(15.5)) - 14;
+  if (mine && Y(mine[0]) < ly + 1.5 * size) {  // a pin up north: keep the line to our best spot out of the words
+    const at = y => X(bestLo) + (X(mine[1]) - X(bestLo)) * (y - Y(bestLa)) / (Y(mine[0]) - Y(bestLa)), a = at(ly - size), b = at(ly + 1.5 * size);
+    if (Math.max(a, b) > lx - 10.5 * size && Math.min(a, b) < lx + 8) lx = Math.min(a, b) - 12;
+  }
+  if (lx > 10.5 * size) g += words(lx, ly, ['The last signal came', 'from along this line'], size, 'end');
+  g += dot(X(PERTH[1]), Y(PERTH[0]), 4.5) + words(X(PERTH[1]) - 10, Y(PERTH[0]) + 5, ['Perth'], size, 'end');
   if (!mine) return g + words(X(lonAt(29.6)) - 22, Y(29.6), ['Already searched'], size, 'end', 'fill:var(--scantext);font-weight:500');
   g += latest().map(q => { const [la, lo] = spotOf(q); return dot(X(lo), Y(la), 3.6); }).join('');
   g += `<path d="M${V.P(mine)}L${V.P([bestLa, bestLo])}" stroke="var(--ink)" stroke-width="1.6"/><circle cx="${X(bestLo)}" cy="${Y(bestLa)}" r="7" fill="var(--sea)" stroke="var(--ink)" stroke-width="3"/>`;
   const dx = X(mine[1]) - X(bestLo), close = Math.abs(dx) < 170;               // when the two are close, their names point away from each other
-  const you = X(mine[1]) > V.W - 60 || close && dx < 0 ? -1 : 1, ours = close && dx >= 0 ? -1 : 1;
+  const you = X(mine[1]) > V.W - 60 || close && dx < 0 && X(mine[1]) > 60 ? -1 : 1, ours = close && dx >= 0 ? -1 : 1;
   return g + words(X(bestLo) + 13 * ours, Y(bestLa) + 6, ['Our best spot'], size, ours > 0 ? 'start' : 'end', 'font-weight:600') + pinAt(V, ...mine, 'You', you);
 }
 function put(la, lo) {
-  mine = [Math.min(42.8, Math.max(11.5, la)), Math.min(117.7, Math.max(81.3, lo))];
+  mine = [Math.min(42.8, Math.max(7.6, la)), Math.min(121, Math.max(79.4, lo))];
   const [r, c] = cellAt(...mine), reach = NEAR / 1.15078, by = SCAN_KEYS.map(() => 0);
   let odds = 0, all = 0, seen = 0;
   for (let i = Math.max(0, Math.floor(r - reach / 4)); i < Math.min(ROWS, r + reach / 4); i++) for (let j = Math.max(0, Math.floor(c - reach / 2)); j < Math.min(COLS, c + reach / 2); j++) {
@@ -226,7 +233,7 @@ const nearby = (W, H) => {                     // the search map: our best spot,
   const [x0, x1, y0, y1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)], k = Math.min((W - (small ? 110 : 320)) / (x1 - x0 || 1), (H - (small ? 130 : 160)) / (y1 - y0 || 1), W / 3);
   return { k, lon0: (x0 + x1) / 2 - W / k / 2, y0: (y0 + y1) / 2 - H / k / 2 };
 };
-const south = (W, H) => { const k = W / 37; return { k, lon0: 81, y0: yOf(43) - H / k }; };
+const south = (W, H) => { const k = W / 43.2; return { k, lon0: 78.6, y0: yOf(43) - H / k }; };      // from Java down to 43 S
 const draw = {};
 for (const [id, view, look, over] of [
   ['s-where', region, { clear: true, stripes: false }, story],
