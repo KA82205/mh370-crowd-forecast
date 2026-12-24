@@ -74,7 +74,7 @@ function wreckage(V) {
     showTip(tip, near && near[0] < 20 ? `<b>${esc(near[1][2])}</b>${near[1][3]}, ${near[1][4]}. ${SURE[near[1][5]]}.` : '', x, y, b.width, b.height);
   };
   box.addEventListener('pointermove', point); box.addEventListener('pointerdown', point);
-  box.addEventListener('pointerleave', () => { tip.hidden = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') tip.hidden = true; });      // after a tap the note stays
   new IntersectionObserver(([e], me) => { if (e.isIntersecting) { box.classList.add('afloat'); me.disconnect(); } }, { threshold: 0.4 }).observe(box);      // the drift lines draw themselves once
 }
 

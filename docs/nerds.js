@@ -53,7 +53,7 @@ function makeMap(id, viewOf, overlay, source) {
     showTip(tip, html, x, y, V.W, V.H);
   };
   box.addEventListener('pointermove', point); box.addEventListener('pointerdown', point);
-  box.addEventListener('pointerleave', () => { tip.hidden = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') tip.hidden = true; });      // after a tap the note stays
   return map;
 }
 const line = (V, from, to, x, step = 0.2) => { const p = []; for (let la = from; from > to ? la >= to - 1e-6 : la <= to + 1e-6; la += from > to ? -step : step) p.push(V.P(x ? place(milesAt(la), x) : [la, lonAt(la)])); return 'M' + p.join('L'); };
@@ -160,7 +160,7 @@ function drawTrack() {
     showTip(tip, hit ? guessTip(hit.g) : at ? `<b>After ${when}: ${deg(at.mid)}</b>8-in-10 range ${deg(at.north)} to ${deg(at.south)}, from ${at.n} ${at.n > 1 ? 'guesses' : 'guess'}.` : '', x, y, T.W, T.H);
   };
   box.addEventListener('pointermove', point); box.addEventListener('pointerdown', point);
-  box.addEventListener('pointerleave', () => { tip.hidden = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') tip.hidden = true; });      // after a tap the note stays
 }
 
 // ---------- who pulls which way ----------
