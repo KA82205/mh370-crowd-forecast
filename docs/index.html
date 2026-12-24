@@ -54,12 +54,14 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:12px;paddi
 nav b{font:600 20px/1 "Fira Sans Condensed","Arial Narrow",sans-serif}nav div{display:flex;border:1.5px solid var(--ink)}
 nav a{display:grid;place-items:center;height:42px;padding:0 16px;font:500 16px/1 "Fira Sans Condensed","Arial Narrow",sans-serif;text-decoration:none;white-space:nowrap}
 nav a[aria-current]{background:var(--ink);color:var(--sea)}
-@media(max-width:430px){nav b span{display:none}}
+nav .coffee{display:flex;align-items:center;gap:7px;box-sizing:content-box;margin-left:auto;padding:0 14px 0 11px;border:1.5px solid var(--ink);background:var(--land)}nav .coffee i{font-style:normal;white-space:pre}nav .coffee:hover{text-decoration:underline}
+@media(max-width:560px){nav b span,nav .coffee span{display:none}nav .coffee{padding:0 11px 0 8px;text-transform:capitalize}}
+@media(max-width:374px){nav{gap:8px}nav a{padding:0 11px}nav .coffee{padding:0 8px 0 5px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<nav><b>MH370<span> crowd forecast</span></b><div><a href="#simple" aria-current="page">Simple</a><a href="#nerds">For nerds</a></div></nav>
+<nav><b>MH370<span> crowd forecast</span></b><a class="coffee" href="https://buymeacoffee.com/ka82205" target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19 5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.2a2.8 2.8 0 0 1 0 5.6h-1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.3 3.2c-.8 1 .8 1.6 0 2.8M12.3 3.2c-.8 1 .8 1.6 0 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><i><span>Buy me a </span>coffee</i></a><div><a href="#simple" aria-current="page">Simple</a><a href="#nerds">For nerds</a></div></nav>
 
 <style>
 #simple{font-size:19px;line-height:1.5}#simple h1{font-size:clamp(35px,4.1vw,58px)}#simple h2{font-size:clamp(30px,3.2vw,46px)}
