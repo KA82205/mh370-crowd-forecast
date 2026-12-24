@@ -66,9 +66,14 @@ function readShip(j, now = Date.now()) {
   if (!list.length) fail('no ship position in the file');
   const s = list.sort((a, b) => b.seen - a.seen)[0], knots = s.f.properties.speed_kn;
   const route = j.features.find(f => f.properties?.kind === 'ship-route' && f.properties.ship === s.name)?.geometry?.coordinates ?? [];
-  const trail = route.slice(-72).filter(q => q.every(Number.isFinite) && q[0] > REGION.west && q[0] < REGION.east && -q[1] > REGION.south && -q[1] < REGION.north).map(([lo, la]) => [+(-la).toFixed(2), +lo.toFixed(2)]);
+  const trail = [[]];                          // its recent path inside the search region, in pieces: a new one each time it comes back
+  for (const [lo, la] of route) {
+    if (!(lo > REGION.west && lo < REGION.east && -la > REGION.south && -la < REGION.north)) { if (trail.at(-1).length) trail.push([]); continue; }
+    const p = [+(-la).toFixed(2), +lo.toFixed(2)];
+    if (String(p) !== String(trail.at(-1).at(-1))) trail.at(-1).push(p);
+  }
   return { name: s.name.replace(/[A-Z]+/g, w => w[0] + w.slice(1).toLowerCase()), at: [+s.la.toFixed(3), +s.lo.toFixed(3)], seen: new Date(s.seen).toISOString().slice(0, 16) + 'Z',
-    knots: typeof knots === 'number' && knots >= 0 && knots < 40 ? knots : null, trail: trail.filter((p, i) => !i || String(p) !== String(trail[i - 1])) };
+    knots: typeof knots === 'number' && knots >= 0 && knots < 40 ? knots : null, trail: trail.filter(t => t.length > 1) };
 }
 function readSeason(j) {
   const f = (j?.features ?? []).find(q => q.properties?.kind === 'ship-footprint') ?? fail('no outline of this season in the file');

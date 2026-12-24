@@ -35,6 +35,11 @@ test('the ship is read, tidied and never from the future', () => {
   assert.throws(() => readShip({ features: [] }, NOW));
   assert.equal(readShip(ship({ speed_kn: null }), NOW).knots, null);
 });
+test('the path is cut where the ship was out of the region', () => {
+  const file = ship();
+  file.features.push({ properties: { kind: 'ship-route', ship: 'ARMADA 86 05' }, geometry: { type: 'LineString', coordinates: [[103, -5], [91, -35.5], [91, -35.5], [91.4, -35.2], [115.7, -32], [99, -33.4], [94.9, -34.2]] } });
+  assert.deepEqual(readShip(file, NOW).trail, [[[35.5, 91], [35.2, 91.4]], [[33.4, 99], [34.2, 94.9]]]);
+});
 test('a broken outline is refused', () => {
   assert.throws(() => readSeason({ features: [] }), /no outline/);
   assert.throws(() => readSeason(scans([square(120, -34)])), /outside/);
