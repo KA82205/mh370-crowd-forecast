@@ -128,13 +128,11 @@ if (SHIP) {
 }
 
 // ---------- three pictures ----------
+const signal = [[7.8, 108.1], ...ARC.map(([, lo], i) => [TOP + STEP * i, lo])];      // the line the last signal came from, right up to the beach
+const dashed = (V, w, dash) => `<path d="M${signal.map(p => V.P(p)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
 function guesses(V) {
-  let g = '', off = 0;
-  for (const q of latest()) {
-    const [la, lo] = spotOf(q), y = V.Y(la);
-    if (y < 0) off++; else g += dot(V.X(lo), y, 6.5);
-  }
-  return g + words(12, 26, [`↑ ${off} more, off the map`], 15);
+  const g = land(V) + dashed(V, 1.1, '5 4') + latest().map(q => { const [la, lo] = spotOf(q); return dot(V.X(lo), V.Y(la), 4.8); }).join('');
+  return g + words(V.X(105) - 4, V.Y(7) + 5, ['Java'], 14, 'end') + words(V.X(114) - 5, V.Y(28.4), ['Australia'], 14, 'end');
 }
 
 // ---------- where the wreckage washed up ----------
@@ -178,8 +176,8 @@ const onLand = (la, lo) => LAND.some(r => {
 });
 function pinMap(V) {
   mineView = V;
-  const { X, Y } = V, size = V.W < 480 ? 14 : 16, arc = [[7.8, 108.1], ...ARC.map(([, lo], i) => [TOP + STEP * i, lo])];      // right up to the beach
-  let g = land(V) + `<path d="M${arc.map(p => V.P(p)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+  const { X, Y } = V, size = V.W < 480 ? 14 : 16;
+  let g = land(V) + dashed(V, 1.6, '7 5');
   const ly = Y(15.5);
   let lx = X(lonAt(15.5)) - 14;
   if (mine && Y(mine[0]) < ly + 1.5 * size) {  // a pin up north: keep the line to our best spot out of the words
@@ -240,7 +238,7 @@ function put(la, lo) {
 
 // ---------- draw them all ----------
 const region = (W, H) => { const k = Math.min(H / (yOf(41.4) - yOf(-11)), W / 43.5); return { k, lon0: 128 - W / k, y0: yOf(41.4) - H / k }; };
-const strip = (W, H) => { const k = H / (yOf(41.8) - yOf(23.4)); return { k, lon0: 93.9 - W / k / 2, y0: yOf(23.4) }; };
+const strip = (W, H) => { const k = H / (yOf(42.2) - yOf(5.7)); return { k, lon0: 119.8 - W / k, y0: yOf(5.7) }; };      // Java to 42 S, so every guess is on it
 const ocean = (W, H) => { const small = W < 560, k = W / (small ? 89 : 112); return { k, lon0: small ? 18.5 : 14, y0: yOf(small ? 44.5 : 43) - H / k }; };
 const nearby = (W, H) => {                     // the search map: our best spot, the ship and this season's scans
   const p = [[bestLa, bestLo], ...(SHIP_HERE ? [SHIP.at] : []), ...(SEASON ? SEASON.outline.flat(2) : [])], x = p.map(q => q[1]), y = p.map(q => yOf(q[0])), small = W < 560;
@@ -253,8 +251,8 @@ for (const [id, view, look, over] of [
   ['s-where', region, { clear: true, stripes: false }, story],
   ['r-map', nearby, () => ({ seen: earlier }), search],
   ['s-dots', strip, { stripes: false, pink: false }, guesses],
-  ['s-scan', strip, { pink: false }, () => ''],
-  ['s-left', strip, { stripes: false }, V => pinAt(V, bestLa, bestLo, 'Best spot left')],
+  ['s-scan', strip, { pink: false }, land],
+  ['s-left', strip, { stripes: false }, V => land(V) + pinAt(V, bestLa, bestLo, 'Best spot left')],
   ['w-map', ocean, { clear: true, stripes: false }, wreckage],
   ['p-map', south, () => ({ pink: !!mine }), pinMap]
 ]) {

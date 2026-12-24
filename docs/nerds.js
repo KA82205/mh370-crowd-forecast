@@ -101,12 +101,17 @@ const big = makeMap('big', (W, H) => {
     s += season(V) + text(X(x) - 7, Math.max(Y(y), Y(34.8) + 34), pre + SEASON.key.replace('-', '–'), 'text-anchor="end" class="halo" style="fill:var(--scantext);font-weight:500"');
   }
   if (W > 1100 && X(115.86) < W - 60) s += `<circle cx="${X(115.86)}" cy="${Y(31.95)}" r="3.5" fill="var(--ink)"/>` + text(X(115.86) + 9, Y(31.95) + 5, 'Perth') + (X(118) < W - 70 ? text(X(117), Y(26), 'Australia', 'style="font-size:17px"') : '');
-  const north = [];                            // guesses above the top edge go on the small map in the corner
+  const north = [];                            // guesses past the top edge
   for (const g of latest()) {
     const [la, lo] = g.at || [g.lat, lonAt(g.lat)], x = X(lo), y = Y(la);
     if (y < 0) { north.push([g, la, lo]); continue; }
     V.marks.push({ x, y, g }); s += mark(g, x, y, small ? 4 : 4.8, 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"');
   }
+  // Those get a mark where the arc leaves the map, with an arrow. The small map in the corner shows where they really are.
+  north.sort((p, q) => p[1] - q[1]).forEach(([g, la], i) => {
+    const y = 17 + 19 * i, at = X(lonAt(laOf(V.y0 + y / V.k))), side = small ? -1 : 1, x = small ? Math.min(at - 17, W - 58) : at + 24, room = side < 0 ? x : W - 62 - x, spot = `${la.toFixed(1)}°S`, who = room > 185 ? `${esc(g.who)}, ${spot}` : spot;
+    V.marks.push({ x, y, g }); s += mark(g, x, y, small ? 4 : 4.8, 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"') + text(x + 10 * side, y + 4.5, side > 0 ? `↑ ${who}` : `${who} ↑`, `text-anchor="${side > 0 ? 'start' : 'end'}" class="halo"`);
+  });
   s += shipOn(V, small ? 22 : 28);
   const b = f === now ? boxes[0] : bestBoxes(f.fresh, 1)[0], [ba, bo] = place(b.s, b.x), x = X(bo), y = Y(ba), side = small ? 26 : 48, lw = small ? 95 : 125;
   const dy = [14, 46, -28, 78].find(d => !V.marks.some(m => m.x > x + side - 6 && m.x < x + side + lw + 12 && m.y > y + d - 20 && m.y < y + d + 28)) ?? 14;
