@@ -55,6 +55,12 @@ test('older or much smaller data never replaces what the site has', () => {
   assert.equal(merge(was, s, { ...big, to: '2026-12-20' }).season, big);
   assert.equal(merge(null, s, small).season, small);
 });
+test('no odds land where the fuel could not take the plane', () => {
+  const post = S.pool({ path: 0.9, drift: 0.85, radio: 0.1, other: 0.03 }), share = (a, b) => post.reduce((s, v, i) => s + (S.LATS[i] >= a && S.LATS[i] < b ? v : 0), 0);
+  assert.equal(share(39.95, 42), 0);
+  assert.ok(share(39, 39.95) < share(38, 39) && share(38, 39) > 0);
+  assert.ok(Math.abs(share(0, 42) - 1) < 1e-9);
+});
 test('scanning a spot without a find moves the odds away from it', () => {
   const live = sc => ({ auto: true, checked: '2026-12-24T09:00Z', ship: readShip(ship(), NOW), season: sc });
   const before = answer(live(season(S, readSeason(scans(first)), first))), after = answer(live(season(S, readSeason(scans([...first, square(before.lo, -before.la)])), first)));

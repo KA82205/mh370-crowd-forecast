@@ -21,6 +21,10 @@ const SLOPE = LATS.map((_, i) => {             // miles of arc per degree of lat
   const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1);
   return Math.abs(ARC[b][0] - ARC[a][0]) / (b - a);
 });
+// How far south the fuel could take it. The plane was still flying northwest at 2:28 am. Turning straight for the arc then, at the best
+// height, Boeing's fuel figures have it running dry around 39 S. So the odds fade from 38 S to nothing at 40 S.
+const FUEL = [38, 40];
+const REACH = SLOPE.map((v, i) => v * Math.min(1, Math.max(0, (FUEL[1] - LATS[i]) / (FUEL[1] - FUEL[0]))));
 const SMEAR = CLUE_ERR.map(s => {
   const w = Array.from({ length: 2 * HALF + 1 }, (_, i) => bell((i - HALF) * STEP, s));
   const t = w.reduce((a, b) => a + b);
@@ -72,11 +76,11 @@ function pool(trust, date, skip) {
       }
     }
     let mass = 0;
-    for (let i = 0; i < N; i++) { post[i] += tot[i]; mass += tot[i] * SLOPE[i]; }
+    for (let i = 0; i < N; i++) { post[i] += tot[i]; mass += tot[i] * REACH[i]; }
     all += mass; team += mass * te; shared += mass * ce;
   }));
   let sum = 0;
-  for (let i = 0; i < N; i++) sum += post[i] *= SLOPE[i];
+  for (let i = 0; i < N; i++) sum += post[i] *= REACH[i];
   for (let i = 0; i < N; i++) post[i] /= sum;
   return Object.assign(post, { team: team / all, clue: shared / all });
 }

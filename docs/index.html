@@ -202,10 +202,10 @@ nav .coffee{display:flex;align-items:center;gap:7px;box-sizing:content-box;margi
 </style>
 <section class="band" id="s-far">
   <h2>Finding it is still a long shot</h2>
-  <p>The ring on the map covers more ocean than the whole state of California.</p>
+  <p>The ring on the map covers more ocean than the whole state of <span id="t-ring">New Mexico</span>.</p>
   <div id="s-odds">
-    <div><div id="s-ships" aria-hidden="true"></div><b class="num" id="o-rest">1 in 20</b><p>is the chance we give the rest of this season’s search of finding it.<span class="live" hidden> <a href="#ship">See where the ship is</a>.</span></p></div>
-    <div><div id="s-squares" aria-hidden="true"></div><b class="num" id="o-spot">1 in 100</b><p>is the chance we give the single best spot left to check. <a id="o-map" href="https://www.google.com/maps/search/?api=1&amp;query=-33.88%2C95.38" target="_blank" rel="noopener">See that spot on Google Maps</a>.</p></div>
+    <div><div id="s-ships" aria-hidden="true"></div><b class="num" id="o-rest">1 in 18</b><p>is the chance we give the rest of this season’s search of finding it.<span class="live" hidden> <a href="#ship">See where the ship is</a>.</span></p></div>
+    <div><div id="s-squares" aria-hidden="true"></div><b class="num" id="o-spot">1 in 92</b><p>is the chance we give the single best spot left to check. <a id="o-map" href="https://www.google.com/maps/search/?api=1&amp;query=-33.88%2C95.38" target="_blank" rel="noopener">See that spot on Google Maps</a>.</p></div>
   </div>
 </section>
 
@@ -245,6 +245,7 @@ nav .coffee{display:flex;align-items:center;gap:7px;box-sizing:content-box;margi
   <div>
     <details open><summary>Why is it so hard to find?</summary><p>The ocean floor out there is 2 to 3 miles down, pitch dark and a long way from land. Ships have already scanned about <span id="t-seen">88,000</span> square miles of it, an area the size of Minnesota.</p></details>
     <details><summary>Is anyone still looking?</summary><p>Yes. A company called Ocean Infinity went back out <a href="https://www.aljazeera.com/news/2026/12/7/search-for-missing-malaysia-airlines-flight-mh370-resumes" target="_blank" rel="noopener">on December 6, 2026</a>. Malaysia pays it $70 million if it finds the plane and nothing if it doesn’t. The deal runs until June 30, 2027.<span class="live" hidden> See <a href="#ship">where the ship is now</a>.</span></p></details>
+    <details><summary>Why is there pink outside the ring?</summary><p>The ring holds 8 in 10 of our odds. The faint pink at both ends is the other 2 in 10. It fades out fast in the south, because the plane most likely <a href="https://github.com/lilani-dk/mh370-open-search-map/blob/main/sources/fuel-check.md" target="_blank" rel="noopener">didn’t have the fuel</a> to get much farther.</p></details>
     <details><summary>Can’t we just spot it on satellite photos?</summary><p>No. Sunlight <a href="https://oceanservice.noaa.gov/facts/light_travel.html" target="_blank" rel="noopener">barely gets past 650 feet down</a>, and the plane is most likely miles deep. It takes sonar, which means a ship has to be right there.</p></details>
     <details><summary>How do we know it’s in the Indian Ocean?</summary><p>Two separate clues agree. The satellite signals <a href="https://doi.org/10.1017/S037346331400068X" target="_blank" rel="noopener">fit a flight south</a>, not north, and every likely piece of the plane washed up on the far side of that ocean.</p></details>
     <details><summary>Didn’t someone find it with radio waves?</summary><p>Richard Godfrey, a retired engineer, says old ham radio logs show the plane’s path. The scientist who created that radio system <a href="https://mh370.radiantphysics.com/2021/12/19/wspr-cant-find-mh370/" target="_blank" rel="noopener">says the logs can’t do that</a>. We count the idea, but only a little.</p></details>
@@ -315,7 +316,7 @@ header{position:relative;display:flex;flex-direction:column}
       <label><input type="radio" name="scans" id="scans2" value="2"><span>To 2018</span></label>
       <label><input type="radio" name="scans" id="scans3" value="3" checked><span>All so far</span></label>
     </div>
-    <p id="cap" aria-live="polite">If the guesses are right, the searches so far had a 78% chance of finding the plane. They didn’t, so the odds move to what’s left.</p>
+    <p id="cap" aria-live="polite">If the guesses are right, the searches so far had a 79% chance of finding the plane. They didn’t, so the odds move to what’s left.</p>
   </fieldset>
   <div class="chart" id="big"><canvas></canvas><svg role="img" aria-label="Map of the southern Indian Ocean with the odds for each piece of seabed"></svg><div class="tip" hidden></div></div>
   <ul class="key">
@@ -356,13 +357,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bor
 </style>
 <section class="band" id="mix"><div class="in">
   <div class="figs">
-    <div><b class="num" id="f-mid">34.2°S</b><p>is the middle of the odds. The 8-in-10 range runs from <span id="f-range">31.1°S to 39.0°S</span>, or <span id="f-km">1,330</span> km of ocean.</p></div>
-    <div><b class="num" id="f-new">65%</b><p>chance it lies where nobody has scanned. Otherwise a ship has already passed over it and missed it.</p></div>
-    <div><b class="num" id="f-odds">1 in 20</b><p>chance the rest of this season’s search finds it, if the ship covers the best <span id="f-left">7,429</span> km² of new seabed left in its zone.</p></div>
+    <div><b class="num" id="f-mid">33.9°S</b><p>is the middle of the odds. The 8-in-10 range runs from <span id="f-range">30.9°S to 36.5°S</span>, or <span id="f-km">880</span> km of ocean.</p></div>
+    <div><b class="num" id="f-new">61%</b><p>chance it lies where nobody has scanned. Otherwise a ship has already passed over it and missed it.</p></div>
+    <div><b class="num" id="f-odds">1 in 18</b><p>chance the rest of this season’s search finds it, if the ship covers the best <span id="f-left">7,429</span> km² of new seabed left in its zone.</p></div>
   </div>
   <h2>Believe different clues and the odds move</h2>
   <p>Every setting here is a judgment call, and the starting values are our own picks. The map, the numbers and the charts below all follow. The number on each button is the middle of the odds with that mix. For the first four, the number is the chance that this kind of clue points the right way at all.</p>
-  <div id="live" aria-hidden="true"><span><b id="l-mid">34.2°S</b>middle</span><span><b id="l-new">65%</b>unscanned</span><span><b id="l-odds">1 in 20</b>this season</span></div>
+  <div id="live" aria-hidden="true"><span><b id="l-mid">33.9°S</b>middle</span><span><b id="l-new">61%</b>unscanned</span><span><b id="l-odds">1 in 18</b>this season</span></div>
   <div id="mixes">
     <button type="button" data-mix="base">Starting mix</button>
     <button type="button" data-mix="path">Satellites only</button>
@@ -414,7 +415,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bor
 #track svg{display:block;width:100%;height:100%}
 </style>
 <section class="band" id="time"><div class="in">
-  <h2 id="h-time">At the end of 2014 the crowd said 37.9°S. Now it says 34.5°S</h2>
+  <h2 id="h-time">At the end of 2014 the crowd said 37.2°S. Now it says 34.4°S</h2>
   <p>The magenta line is the pooled answer as each guess came in, before crossing off any seabed, with its 8-in-10 range. Blue blocks show where ships scanned, and when. Solid marks count today. Hollow ones were replaced by a newer guess from the same team.</p>
   <div id="track"><svg role="img" aria-label="Chart of the pooled crash latitude from 2014 to 2026"></svg><div class="tip" hidden></div></div>
 </div></section>
@@ -475,15 +476,15 @@ summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::bef
   <h2>Why this could be wrong</h2>
   <ol>
     <li><b>Everyone leans on the same few clues.</b> If those are being misread, all the guesses are wrong together. The forecast allows for that, but nobody knows by how much.</li>
-    <li><b>The crowd has missed before.</b> At the end of 2016 it put 71% of its odds inside the area the first search was finishing. Nothing was found there.</li>
+    <li><b>The crowd has missed before.</b> At the end of 2016 it put 75% of its odds inside the area the first search was finishing. Nothing was found there.</li>
     <li><b>Its ranges run a little tight.</b> Replayed through history, 10 of 15 newcomers landed inside the 8-in-10 range it had set for the next guess. It should have been 12.</li>
-    <li><b>The settings are our picks.</b> How far to trust each clue, the chance of a long glide and how often sonar misses are all judgment calls. That’s why they’re sliders.</li>
+    <li><b>The settings are our picks.</b> How far to trust each clue, the chance of a long glide and how often sonar misses are all judgment calls. That’s why they’re sliders. How far the fuel could stretch is a judgment call too.</li>
     <li><b>The scan outlines aren’t perfect.</b> The 2018 area is traced from progress maps, and everything since 2025 is worked out from where the ships slowed down. That overstates a week of bad weather, so the first patch of 2026–27 counts for only a fifth, to match <a href="https://www.nst.com.my/news/nation/2026/12/1600399/mh370-hunt-just-27pct-covered-search-vessel-turns-back" target="_blank" rel="noopener">the official progress report</a>.</li>
     <li><b>Nobody official has checked it.</b> It’s a hobby project built on public numbers, not a search recommendation.</li>
   </ol>
   <details id="maths"><summary>How the numbers are worked out</summary>
-    <p>Every guess is placed where it meets the 7th arc, the line on the map where the plane’s last satellite contact puts it. Before any guess comes in, each mile of the arc is as likely as the next.</p>
-    <p>A guess can be off for four reasons: the error its team claimed, how much that team has changed its own mind, how far teams miss on their own, and how far everyone using the same clue misses together. On top of that, the trust setting is the chance that a guess means anything at all. Otherwise it counts as noise. The last two kinds of error are learned from how much the guesses disagree. With the starting mix they come out near 2.0 and 2.9 degrees of latitude.</p>
+    <p>Every guess is placed where it meets the 7th arc, the line on the map where the plane’s last satellite contact puts it. Before any guess comes in, each mile of the arc is as likely as the next, as far south as the fuel could take it. The plane was still flying northwest at 2:28 am. Even if it turned straight for the arc right then, <a href="https://github.com/lilani-dk/mh370-open-search-map/blob/main/sources/fuel-check.md" target="_blank" rel="noopener">Boeing’s fuel figures</a> have it running dry around 39°S. So the odds fade from 38°S to nothing at 40°S.</p>
+    <p>A guess can be off for four reasons: the error its team claimed, how much that team has changed its own mind, how far teams miss on their own, and how far everyone using the same clue misses together. On top of that, the trust setting is the chance that a guess means anything at all. Otherwise it counts as noise. The last two kinds of error are learned from how much the guesses disagree. With the starting mix they come out near 2.0 and 2.8 degrees of latitude.</p>
     <p>Off the arc, a dive is expected to land within about 22 km and a glide within about 83 km, two times in three. Four in five glides carry on to the southeast, the way the plane was heading.</p>
     <p>Scanned seabed keeps a small share of its odds, since sonar can miss. This season’s chance takes the best unscanned seabed between 33°S and 36°S, up to 45 nautical miles either side of the arc, until the area runs out. The real search box hasn’t been published.</p>
   </details>
@@ -498,10 +499,10 @@ summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::bef
 
 <script src="data.js?v=ccb830e8"></script>
 <script src="live.js"></script>
-<script src="model.js?v=8d95879a"></script>
+<script src="model.js?v=81da8a78"></script>
 <script src="map.js?v=6b66dbd9"></script>
 <script src="night.js?v=4c632030"></script>
-<script src="simple.js?v=269bc1bc"></script>
+<script src="simple.js?v=ba2bc3b7"></script>
 <script src="nerds.js?v=8e75c1d7"></script>
 <script>
 {

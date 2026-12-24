@@ -31,9 +31,23 @@ for (const [num, pictures, chance, one] of [['o-rest', 's-ships', f.season, hit 
 }
 
 // ---------- the big map ----------
-// The ring holds 8 in 10 of the odds. Measured in map degrees: center, half length, half width, tilt.
+// The ring runs along the 8-in-10 range and is just long enough to hold 8 in 10 of the odds. Measured in map degrees: center, half length, half width, tilt.
 const n = [lonAt(f.north), yOf(f.north)], s = [lonAt(f.south), yOf(f.south)];
-const ring = { lo: (n[0] + s[0]) / 2, y: (n[1] + s[1]) / 2, long: Math.hypot(n[0] - s[0], n[1] - s[1]) / 2 + 1.5, wide: 2.5, tilt: Math.atan2(n[1] - s[1], n[0] - s[0]) / RAD };
+const ring = { lo: (n[0] + s[0]) / 2, y: (n[1] + s[1]) / 2, wide: 2, tilt: Math.atan2(n[1] - s[1], n[0] - s[0]) / RAD };
+{
+  const c = Math.cos(ring.tilt * RAD), t = Math.sin(ring.tilt * RAD), reach = [];      // how long the ring must be to take in each cell, and what the cell holds
+  for (let r = 0, i = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++, i++) {
+    if (f.odds[i] < 1e-8) continue;
+    const [la, lo] = place(GRID.s0 + 4 * r + 2, COL_X[k]), x = lo - ring.lo, y = yOf(la) - ring.y, over = 1 - ((y * c - x * t) / ring.wide) ** 2;
+    if (over > 0) reach.push([Math.abs(x * c + y * t) / Math.sqrt(over), f.odds[i]]);
+  }
+  let held = 0, km2 = 0;
+  ring.long = (reach.sort((a, b) => a[0] - b[0]).find(q => (held += q[1]) >= 0.8) ?? reach.at(-1))[0];
+  // How big that is, next to the biggest state it could swallow (square miles, water included).
+  for (let u = -0.98; u < 1; u += 0.04) for (let v = -0.98; v < 1; v += 0.04) if (u * u + v * v < 1)
+    km2 += 0.0016 * ring.long * ring.wide * (111.195 * Math.cos(laOf(ring.y + u * ring.long * t + v * ring.wide * c) * RAD)) ** 2;
+  $('t-ring').textContent = [['Maine', 35380], ['Utah', 84897], ['Colorado', 104094], ['New Mexico', 121590], ['Montana', 147040], ['California', 163695], ['Texas', 268596]].filter(q => q[1] < km2 * SQ_MI).at(-1)?.[0] ?? 'Maine';
+}
 function story(V) {
   const { X, Y, W } = V, small = W < 560, size = small ? 15 : 18, P = (la, lo) => V.P([la, lo]);
   const tight = X(87.4) < 205;                 // no room for labels left of the ring

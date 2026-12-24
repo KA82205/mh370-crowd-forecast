@@ -14,19 +14,19 @@ Where did flight MH370 go down? This site pools the published guesses into one f
 | | |
 |---|---|
 | Best guess | near 34°S, about 1,200 miles west of Perth, Australia |
-| 8 in 10 range | 31°S to 39°S along the 7th arc, the line where the plane's last satellite signal puts it |
+| 8 in 10 range | 31°S to 37°S along the 7th arc, the line where the plane's last satellite signal puts it |
 | Best spot nobody has scanned | around 33.9°S, 95.4°E, with about 1% of the odds |
-| Chance the rest of this season's search finds it | about 1 in 20 |
+| Chance the rest of this season's search finds it | about 1 in 18 |
 | Last checked | December 24, 2026 |
 <!-- end -->
 
 The guesses are as of December 23, 2026. The table, the ship and the scanned area update by themselves.
 
-**What to keep in mind.** The guesses all rest on the same few clues, so they could all be wrong together. How far to trust each clue, the chance of a long glide and how often sonar misses a wreck are judgment calls. This is a hobby project. No search team or investigator has checked it.
+**What to keep in mind.** The guesses all rest on the same few clues, so they could all be wrong together. How far to trust each clue, the chance of a long glide, how far the fuel could stretch and how often sonar misses a wreck are judgment calls. This is a hobby project. No search team or investigator has checked it.
 
 ## How it works
 
-1. **Pool the guesses.** Each team's newest guess counts once. Teams that share a clue can be wrong together, and that shared error is learned from how much the guesses disagree.
+1. **Pool the guesses.** Each team's newest guess counts once. Teams that share a clue can be wrong together, and that shared error is learned from how much the guesses disagree. The far south is limited by fuel: the odds fade from 38°S to nothing at 40°S, because even the straightest flight would have run dry around 39°S.
 2. **Lay the odds over the ocean floor.** A dive lands close to the arc. A glide can go much farther, mostly to the southeast.
 3. **Cross off the scans.** Scanned seabed keeps a small share of its odds, because sonar can miss a wreck.
 
@@ -64,6 +64,7 @@ There is nothing to build or install. To run it on a computer: `python3 -m http.
 - **Scanned seabed and the 7th arc:** [MH370 Open Search Map](https://github.com/lilani-dk/mh370-open-search-map) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), which builds on Geoscience Australia data © the Governments of Australia, Malaysia and the People's Republic of China (CC BY 4.0). Resampled here onto a grid that follows the arc.
 - **The scans since 2025:** worked out by the open map from ship positions by [Global Fishing Watch](https://globalfishingwatch.org), free for non-commercial use with credit. How little of the first week counted: [New Straits Times](https://www.nst.com.my/news/nation/2026/12/1600399/mh370-hunt-just-27pct-covered-search-vessel-turns-back), on the search's progress report.
 - **The ship's latest spot:** [MH370-CAPTION](https://www.mh370-caption.net/index.php/armada-tracking/) and Global Fishing Watch, by way of the open map.
+- **How far the fuel could go:** Boeing's figures from Malaysia's safety report, as listed in the open map's [fuel check](https://github.com/lilani-dk/mh370-open-search-map/blob/main/sources/fuel-check.md).
 - **The night:** times from Malaysia's [2018 safety report](https://web.archive.org/web/20210620063136/http://mh370.mot.gov.my/MH370SafetyInvestigationReport.pdf). The satellite circles and the 30 possible routes are our own simulation, built on the timings and frequencies in [Ashton et al. 2015](https://doi.org/10.1017/S037346331400068X).
 - **The wreckage:** Malaysia's [list of pieces](https://www.mot.gov.my/en/Laporan%20MH%20370/Summary%20of%20Debris%20Recovered%20-%20Updated%2030%20Dec%202018.pdf), placed by beach name. The drift lines come from the open map's ocean model.
 - **Coastline:** [Natural Earth](https://www.naturalearthdata.com).
