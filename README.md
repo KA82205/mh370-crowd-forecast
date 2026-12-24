@@ -31,6 +31,7 @@ The guesses are as of December 23, 2026. The table, the ship and the scanned are
 3. **Cross off the scans.** Scanned seabed keeps a small share of its odds, because sonar can miss a wreck.
 
 Everything is worked out in the browser, so the sliders change every number and map on the page for nerds.
+Visits are counted with [Umami](https://umami.is), without cookies or anything personal.
 
 ## How it stays up to date
 

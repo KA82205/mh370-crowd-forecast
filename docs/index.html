@@ -20,6 +20,10 @@
 <meta name="theme-color" content="#0c1a23" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Visit counts (Umami: no cookies, nothing personal). The nerd page and the parts people jump to are counted too, since the counter skips changes after "#" on its own. Opening the page with ?nocount stops counting this browser's visits; ?count starts it again. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="4be075b2-958d-443d-b59a-8b27653af35e" data-domains="ka82205.github.io" data-do-not-track="true"></script>
+<script>try { if (/[?&]nocount\b/.test(location.search)) localStorage.setItem("umami.disabled", "1"); if (/[?&]count\b/.test(location.search)) localStorage.removeItem("umami.disabled"); } catch (e) {}
+addEventListener("hashchange", function () { setTimeout(function () { if (window.umami) umami.track(function (p) { return Object.assign({}, p, { url: location.href.replace(/#pin=.*/, "#pin"), title: document.title }); }); }, 300); });</script>
 <link rel="preload" href="fonts/fira-sans-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
