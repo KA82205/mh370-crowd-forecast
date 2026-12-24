@@ -47,7 +47,7 @@ function makeMap(id, viewOf, overlay, source) {
       const la = laOf(V.y0 + y / V.k), lo = V.lon0 + x / V.k, [r, c] = cellAt(la, lo).map(Math.floor);
       if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
         const i = r * COLS + c, s = now.seen[i];
-        html = `<b>${deg(la)} ${lo.toFixed(1)}°E</b>${s > 0.9 ? 'Scanned' : s > 0.1 ? 'Partly scanned' : 'Not scanned'}. A 44 by 30 km box here would hold about ${pct(f.odds[i] * 48)} of the odds.`;
+        html = `<b>${deg(la)} ${lo.toFixed(1)}°E</b>${s > 0.9 ? 'Scanned' : s > 0.1 ? 'Partly scanned' : 'Not scanned'}. A 44 by 30 km box here would hold ${f.odds[i] * 48 < 0.0005 ? '' : 'about '}${pct(f.odds[i] * 48)} of the odds.`;
       }
     }
     showTip(tip, html, x, y, V.W, V.H);
