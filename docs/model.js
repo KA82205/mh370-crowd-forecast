@@ -38,6 +38,7 @@ function revision(team, date = 9999) {
   return v.length < 2 ? 0 : Math.sqrt(s / (v.length - 1) / 2);
 }
 // Odds by latitude. Each guess is right-ish with chance "trust", and pure noise otherwise.
+// The result also carries how far teams miss on their own (.team) and together (.clue), in degrees, as learned from the guesses.
 function pool(trust, date, skip) {
   const use = latest(date).filter(g => g.team !== skip);
   const M = N + 2 * HALF, like = [];
@@ -55,6 +56,7 @@ function pool(trust, date, skip) {
     }));
   }
   const post = new Float64Array(N), tot = new Float64Array(N);
+  let all = 0, team = 0, shared = 0;
   TEAM_ERR.forEach((te, k) => CLUE_ERR.forEach((ce, j) => {
     tot.fill(bell(te, TEAM_PRIOR) * bell(ce, CLUE_PRIOR));
     const w = SMEAR[j];
@@ -66,12 +68,14 @@ function pool(trust, date, skip) {
         tot[i] *= s;
       }
     }
-    for (let i = 0; i < N; i++) post[i] += tot[i];
+    let mass = 0;
+    for (let i = 0; i < N; i++) { post[i] += tot[i]; mass += tot[i] * SLOPE[i]; }
+    all += mass; team += mass * te; shared += mass * ce;
   }));
   let sum = 0;
   for (let i = 0; i < N; i++) sum += post[i] *= SLOPE[i];
   for (let i = 0; i < N; i++) post[i] /= sum;
-  return post;
+  return Object.assign(post, { team: team / all, clue: shared / all });
 }
 // The latitude below which a share p of the odds lies (0 = northern end).
 function quantile(post, p) {
@@ -81,6 +85,20 @@ function quantile(post, p) {
     c += post[i];
   }
   return LATS[N - 1];
+}
+
+// The 8-in-10 range the pool had set for the next guess, just before guess g came out: [north, south].
+// It is where the plane could be, blurred by how far teams miss.
+function rangeBefore(g, trust) {
+  const post = pool(trust, g.d - 0.001), sd = Math.hypot(post.team, post.clue, g.claim), y = [];
+  let all = 0;
+  for (let v = 0; v <= 500; v++) {
+    let s = 0;
+    for (let i = 0; i < N; i++) s += post[i] * bell(v / 10 - LATS[i], sd);
+    y.push(s); all += s;
+  }
+  const at = p => { let c = 0; return y.findIndex(s => (c += s / all) >= p) / 10; };
+  return [at(0.1), at(0.9)];
 }
 
 // ---------- 2. lay the odds over the seabed and cross off the scans ----------
@@ -101,7 +119,7 @@ const milesAt = la => {
   return ARC[i][0] + (ARC[i + 1][0] - ARC[i][0]) * (f - i);
 };
 const ROW_LAT = Float64Array.from({ length: ROWS }, (_, r) => latAt(GRID.s0 + 4 * r + 2));
-const COL_X = Float64Array.from({ length: COLS }, (_, c) => 2 * c - (COLS - 1));     // miles from the arc, + is south-east
+const COL_X = Float64Array.from({ length: COLS }, (_, c) => 2 * c - (COLS - 1));     // miles from the arc, + is southeast
 const COVER = Object.fromEntries(SCAN_KEYS.map(k => {
   const a = new Float32Array(CELLS);
   let i = 0;
@@ -111,7 +129,7 @@ const COVER = Object.fromEntries(SCAN_KEYS.map(k => {
   }
   return [k, a];
 }));
-// How far from the arc it could end up: a dive lands close by, a glide can go far and mostly onward to the south-east.
+// How far from the arc it could end up: a dive lands close by, a glide can go far and mostly onward to the southeast.
 function spread(glide) {
   const a = COL_X.map(x => bell(x, 12)), b = COL_X.map(x => bell(x, 45) * (x > 0 ? 0.8 : 0.2));
   const sa = a.reduce((p, q) => p + q), sb = b.reduce((p, q) => p + q);
@@ -175,7 +193,7 @@ function bestBoxes(field, n = 5, h = 6, w = 8) {
 }
 
 // ---------- 3. positions ----------
-// Point x nautical miles off the arc (+ = south-east) at s miles along it: [south, east].
+// Point x nautical miles off the arc (+ = southeast) at s miles along it: [south, east].
 function place(s, x) {
   const la = latAt(s), lo = lonAt(la), up = latAt(s + 6), dn = latAt(s - 6), rad = Math.PI / 180;
   const brg = Math.atan2((lonAt(up) - lonAt(dn)) * Math.cos(la * rad), dn - up) + Math.PI / 2;

@@ -3,7 +3,6 @@
 function startNerds() {
 if (startNerds.done) return;
 startNerds.done = true;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const deg = v => v.toFixed(1) + '°S', pct = v => v < 0.0005 ? 'under 0.1%' : (100 * v).toFixed(v < 0.0995 ? 1 : 0) + '%', whole = v => Math.round(100 * v) + '%';
 const CLUE = { path: 'Satellite pings', drift: 'Drifting debris', radio: 'Radio logs', other: 'Other theory' };
 const BASE = START;
@@ -56,14 +55,6 @@ function makeMap(id, viewOf, overlay, source) {
   box.addEventListener('pointermove', point); box.addEventListener('pointerdown', point);
   box.addEventListener('pointerleave', () => { tip.hidden = true; });
   return map;
-}
-function showTip(tip, html, x, y, W, H) {
-  tip.hidden = !html;
-  if (!html) return;
-  tip.innerHTML = html;
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.max(4, Math.min(W - w - 4, x + 16 + w > W ? x - w - 14 : x + 16)) + 'px';
-  tip.style.top = Math.max(4, Math.min(H - h - 4, y - h - 12 < 0 ? y + 18 : y - h - 12)) + 'px';
 }
 const line = (V, from, to, x, step = 0.2) => { const p = []; for (let la = from; from > to ? la >= to - 1e-6 : la <= to + 1e-6; la += from > to ? -step : step) p.push(V.P(x ? place(milesAt(la), x) : [la, lonAt(la)])); return 'M' + p.join('L'); };
 const mark = (g, x, y, r, o = '') => `<path d="${shape[g.kind](r)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${o}/>`;
@@ -185,6 +176,20 @@ function drawTable(pull) {
 }
 $('old').innerHTML = GUESSES.filter(g => !current.has(g.id)).map(g => `<li>${link(g)}, ${g.when}: ${says(g)}</li>`).join('');
 
+// ---------- would it have worked before? ----------
+// Every first guess from a new team, once there were a few to pool, against the range the starting mix had set for it.
+const newcomers = GUESSES.filter((g, i) => (g.kind === 'path' || g.kind === 'drift') && GUESSES.findIndex(q => q.team === g.team) === i && GUESSES.filter(q => q.d < g.d).length > 3);
+const across = la => (100 * (44 - la) / (44 - 24)).toFixed(1) + '%';      // south on the left, north on the right
+const start = Object.fromEntries(CLUES.map(c => [c, BASE[c] / 100]));
+function drawTests(ranges) {
+  const inside = newcomers.map((g, i) => g.lat >= ranges[i][0] && g.lat <= ranges[i][1]);
+  $('tests').innerHTML = `<li aria-hidden="true"><span></span><div class="lane">${[40, 35, 30, 25].map(la => `<b style="left:${across(la)}">${la}°S</b>`).join('')}</div><span></span></li>` + newcomers.map((g, i) => {
+    const [north, south] = ranges[i];
+    return `<li><span>${esc(g.who)}<small>${g.when}: ${deg(g.lat)}</small></span><div class="lane"><i style="left:${across(south)};right:calc(100% - ${across(north)})" title="${deg(south)} to ${deg(north)}"></i><svg viewBox="-8 -8 16 16" style="left:${across(g.lat)}"><path d="${shape[g.kind](5)}" ${inside[i] ? 'fill="var(--ink)" stroke="var(--sea)"' : 'fill="var(--sea)" stroke="var(--ink)"'} stroke-width="1.6" paint-order="stroke"/></svg></div><em>${inside[i] ? 'Inside' : 'Missed'}</em></li>`;
+  }).join('');
+  $('h-test').textContent = `Would it have worked before? ${inside.filter(Boolean).length} times out of ${inside.length}`;
+}
+
 // ---------- put it together ----------
 const trust = () => Object.fromEntries(CLUES.map(c => [c, mix[c] / 100]));
 let job = 0;
@@ -217,7 +222,7 @@ function update(first) {
   $('f-new').textContent = $('l-new').textContent = whole(now.unscanned);
   $('f-odds').textContent = $('l-odds').textContent = `1 in ${Math.round(1 / now.season)}`;
   $('cap').textContent = scans ? `If the guesses are right, the searches ${['', 'up to 2017', 'up to 2018', 'so far'][scans]} had a ${whole(1 - shown.survive)} chance of finding the plane. They didn’t, so the odds move to what’s left.` : 'Nothing is crossed off. This is what the guesses say on their own.';
-  const spot = (b, name, more = '') => { const [la, lo] = place(b.s, b.x); return `<li><i>${name}</i><b>${deg(la)} ${lo.toFixed(1)}°E</b><strong>${pct(b.share)}</strong><span></span><span>${Math.round(Math.abs(b.x) * 1.852)} km ${b.x > 0 ? 'south-east' : 'north-west'} of the arc${more}</span></li>`; };
+  const spot = (b, name, more = '') => { const [la, lo] = place(b.s, b.x); return `<li><i>${name}</i><b>${deg(la)} ${lo.toFixed(1)}°E</b><strong>${pct(b.share)}</strong><span></span><span>${Math.round(Math.abs(b.x) * 1.852)} km ${b.x > 0 ? 'southeast' : 'northwest'} of the arc${more}</span></li>`; };
   $('spots').innerHTML = boxes.map((b, i) => spot(b, i + 1)).join('') + spot(again, 'R', `, scanned in ${again.by}`);
   const how = again.share / boxes[0].share;
   $('again').textContent = `It was scanned in ${again.by}, yet it ${how > 1 ? 'now holds more than any of them' : how > 0.8 ? 'holds nearly as much as box 1' : `still holds ${pct(again.share)}`}, because sonar can miss a wreck.`;
@@ -239,6 +244,14 @@ document.querySelectorAll('[name=scans]').forEach(r => r.addEventListener('chang
 
 try { take(JSON.parse(localStorage.getItem('mh370-mix'))); } catch {}
 update(true);
+{                                              // once: the answer each ready-made mix gives, on its button, and the replay
+  const ranges = [], work = [...document.querySelectorAll('[data-mix]')].map(b => () => {
+    const m = MIXES[b.dataset.mix], f = forecast(pool(Object.fromEntries(CLUES.map(c => [c, m[c] / 100]))), { glide: m.glide / 100, sonar: m.sonar / 100 });
+    b.insertAdjacentHTML('beforeend', `<small>${deg(f.middle)}</small>`);
+  }).concat(newcomers.map((g, i) => () => { ranges[i] = rangeBefore(g, start); }), () => drawTests(ranges));
+  const next = () => { work.shift()(); if (work.length) setTimeout(next); };
+  setTimeout(next, 300);
+}
 
 let sizes = '';
 const sizer = new ResizeObserver(() => {

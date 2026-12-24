@@ -29,16 +29,21 @@ function cellAt(la, lo) {
   const x = (lo - ROW_LON[R]) * Math.cos((la + ROW_LAT[R]) / 2 * RAD) * 60, y = (la - ROW_LAT[R]) * 60;
   return [R + 0.5 + (x * TX[R] + y * TY[R]) / 4, COLS / 2 + (y * TX[R] - x * TY[R]) / 2];
 }
-const colour = name => {
+// A color from the page's palette as [red, green, blue], as it looks inside "host".
+const color = (name, host = document.body) => {
   const p = document.createElement('i');
-  p.style.color = `var(${name})`; document.body.append(p);
+  p.style.color = `var(${name})`; host.append(p);
   const c = getComputedStyle(p).color.match(/[\d.]+/g).slice(0, 3).map(Number);
   p.remove(); return c;
 };
 const landPath = (X, Y) => LAND.map(r => 'M' + r.map(([lo, la]) => X(lo).toFixed(1) + ',' + Y(-la).toFixed(1)).join('L') + 'Z').join('');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const text = (x, y, s, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${o}>${s}</text>`;
 
-// The seabed grid on a canvas. size() works out which cell every pixel shows, paint() colours them in.
+// The path through a row of [x, y] points with its corners rounded off.
+const curve = p => `M${p[0]}` + p.slice(1).map(([x, y], i) => { const [u, v] = p[i + 2] || [x, y]; return `Q${x.toFixed(1)},${y.toFixed(1)} ${((x + u) / 2).toFixed(1)},${((y + v) / 2).toFixed(1)}`; }).join('');
+
+// The seabed grid on a canvas. size() works out which cell every pixel shows, paint() colors them in.
 // stripes: mark scanned seabed. pink: show the odds. clear: leave everything but the odds see-through.
 function seabed(cv) {
   const cx = cv.getContext('2d');
@@ -64,7 +69,7 @@ function seabed(cv) {
       }
     },
     paint(f, { stripes = true, pink = true, clear = false } = {}) {
-      const sea = colour('--sea'), shoal = colour('--shoal'), hot = colour('--odds'), edge = colour('--scan');
+      const sea = color('--sea'), shoal = color('--shoal'), hot = color('--odds'), edge = color('--scan');
       const top = f.top ??= Float64Array.from(f.odds).sort()[Math.floor(CELLS * 0.997)];
       const pack = (c, a = 255) => (a << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, EDGE = pack(edge), w = cv.width, h = cv.height;
       const ink = new Uint32Array(CELLS + 1), hatch = new Uint32Array(CELLS + 1), on = new Uint8Array(CELLS + 1);      // the extra cell is open sea
@@ -88,4 +93,14 @@ function seabed(cv) {
       cx.putImageData(img, 0, 0);
     }
   };
+}
+
+// Put a note next to the pointer, kept inside a box of W by H pixels. No text hides it.
+function showTip(tip, html, x, y, W, H) {
+  tip.hidden = !html;
+  if (!html) return;
+  tip.innerHTML = html;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(W - w - 4, x + 16 + w > W ? x - w - 14 : x + 16)) + 'px';
+  tip.style.top = Math.max(4, Math.min(H - h - 4, y - h - 12 < 0 ? y + 18 : y - h - 12)) + 'px';
 }

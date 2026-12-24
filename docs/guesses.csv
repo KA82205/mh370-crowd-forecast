@@ -1,0 +1,32 @@
+﻿who,published,clue,latitude on the 7th arc (south),"range, north end (south)","range, south end (south)",stated latitude (south),stated longitude (east),counts today,source
+Official search team (ATSB),June 2014,satellite pings,29.8,27.5,32.1,,,"no, replaced by a newer one",https://www.atsb.gov.au/node/7934
+Independent Group,Sept 2014,satellite pings,37.51,,,37.5,89.2,"no, replaced by a newer one",http://www.duncansteel.com/archives/1605
+Independent Group,Sept 2014,satellite pings,37.76,,,37.71,88.75,"no, replaced by a newer one",https://tmfassociates.com/blog/wp-content/uploads/2014/09/MH370-IG-Further-Progress-Report.pdf
+Official search team (ATSB),Oct 2014,satellite pings,35.9,33.5,38.3,,,"no, replaced by a newer one",https://atsb.gov.au/sites/default/files/media/5163181/AE-2014-054_MH370 -FlightPathAnalysisUpdate.pdf
+Capt. Simon Hardy,Dec 2014,satellite pings,38.39,,,38.08,87.4,"no, replaced by a newer one",https://davidlearmount.com/2015/11/05/latest-phase-of-mh370-search-gets-interesting/
+Univ. of Hawaii drift team (IPRC),2015,drifting debris,35.5,34,37,,,yes,https://os.copernicus.org/articles/14/387/2018/
+Capt. Simon Hardy,Nov 2015,satellite pings,38.89,,,39.38,87.11,yes,https://davidlearmount.com/2015/11/05/latest-phase-of-mh370-search-gets-interesting/
+Australian defence scientists (DSTG),Dec 2015,satellite pings,38,36.1,39.5,,,yes,https://www.atsb.gov.au/node/11607
+Météo-France,Feb 2016,drifting debris,30,25,35,,,yes,https://os.copernicus.org/articles/14/387/2018/
+Univ. of Western Australia,2016,drifting debris,30.75,28.3,33.2,,,"no, replaced by a newer one",https://os.copernicus.org/articles/14/387/2018/
+Italian climate center (CMCC),July 2016,drifting debris,31.5,28,35,,,yes,https://nhess.copernicus.org/articles/16/1623/2016/nhess-16-1623-2016.pdf
+Australia’s science agency (CSIRO),Dec 2016,drifting debris,35,34.5,35.5,,,"no, replaced by a newer one",https://www.csiro.au/en/news/all/articles/2017/april/mh370
+Richard Godfrey,Feb 2017,drifting debris,30,,,,,"no, replaced by a newer one",https://mh370.radiantphysics.com/2017/02/16/more-analyses-of-mh370-data/
+Australia’s science agency (CSIRO),Aug 2017,drifting debris,35.33,,,35.6,92.8,yes,https://atsb.gov.au/sites/default/files/2024-02/mh370_csiro-ocean-drift-iiil.pdf
+Univ. of Western Australia,Jan 2018,drifting debris,32.23,,,32.5,96.5,yes,https://mh370.radiantphysics.com/2018/07/20/godfrey-drift-model-says-mh370-might-have-crashed-further-north-on-arc/
+Martin Kristensen,Mar 2018,other theory,13.27,,,13.28,106.96,yes,https://arxiv.org/abs/1811.09315
+Chinese drift team (Gao et al.),2018,drifting debris,32.02,,,32,96.34,yes,https://www.researchgate.net/publication/325275156_Drift_analysis_of_MH370_debris_in_the_southern_Indian_Ocean
+Oleksandr Nesterov,June 2018,drifting debris,29,25.5,30.5,,,yes,https://os.copernicus.org/articles/14/387/2018/
+Richard Godfrey,July 2018,drifting debris,22,20,25,,,"no, replaced by a newer one",https://mh370.radiantphysics.com/2018/07/20/godfrey-drift-model-says-mh370-might-have-crashed-further-north-on-arc/
+Univ. of Miami (Miron et al.),Mar 2019,drifting debris,25,17,33,,,yes,https://arxiv.org/pdf/1903.06165
+German ocean center (GEOMAR),2019,drifting debris,32.5,30,35,,,yes,https://oceanrep.geomar.de/id/eprint/46419/
+"Ulich, Godfrey, Iannello, Banks",Mar 2020,satellite pings,34.28,,,34.23,93.79,"no, replaced by a newer one",https://mh370.radiantphysics.com/2023/02/11/a-high-priority-area-to-search-for-mh370/
+Richard Godfrey,Jan 2021,drifting debris,34.15,,,34.13,93.98,"no, replaced by a newer one",https://www.mh370search.com/2021/01/21/mh370-debris-drift-analysis/comment-page-3/
+Richard Godfrey,Dec 2021,radio logs,33.1,,,33.18,95.3,"no, replaced by a newer one",https://www.atsb.gov.au/sites/default/files/2024-02/mh370-data-review-2022-final-report-v2.pdf
+Richard Godfrey,Sept 2022,radio logs,30.16,,,30.57,98.75,"no, replaced by a newer one",https://changingtimes.substack.com/p/ocean-infinitys-search-for-mh370
+Blelly & Marchand,Feb 2023,satellite pings,35.28,,,35.7,93.03,yes,https://github.com/lilani-dk/mh370-open-search-map
+Ulich & Iannello,June 2023,satellite pings,34,30,36,,,yes,https://mh370.radiantphysics.com/2023/06/12/improved-drift-model-and-search-recommendations-for-mh370/
+"Godfrey, Coetzee, Maskell",Aug 2023,radio logs,28.75,,,29.13,99.93,yes,https://www.mh370search.com/2025/01/01/new-technology/
+Vincent Lyne,Feb 2024,other theory,31.02,,,33,100.3,yes,https://www.cambridge.org/core/journals/journal-of-navigation/article/final-two-mh370-communications-suggest-controlled-eastward-descent/3B8A244FB86B058D36A406BE6EB17345
+MH370 Open Search Map,Dec 2026,satellite pings,37.97,37.75,38.19,,,yes,https://github.com/lilani-dk/mh370-open-search-map
+MH370 Open Search Map,Dec 2026,drifting debris,28.75,25.5,32,,,yes,https://github.com/lilani-dk/mh370-open-search-map

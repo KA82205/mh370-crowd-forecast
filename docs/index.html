@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MH370 crowd forecast</title>
-<meta name="description" content="Our best guess is that flight MH370 is about 1,200 miles west of Perth, Australia. 18 expert guesses pooled like election polls, with the ocean floor that ships have already searched crossed off.">
+<meta name="description" content="Our best guess is that flight MH370 is about 1,200 miles west of Perth, Australia. 18 expert guesses pooled like election polls, the night it vanished step by step, and a map to drop your own pin on.">
 <link rel="canonical" href="https://ka82205.github.io/mh370-crowd-forecast/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MH370 crowd forecast">
 <meta property="og:title" content="Where is MH370? Our best guess">
-<meta property="og:description" content="18 expert guesses pooled like election polls, with the ocean floor that ships have already searched crossed off.">
+<meta property="og:description" content="18 expert guesses pooled like election polls, minus the ocean floor that ships have already searched. Drop your own pin and see how it compares.">
 <meta property="og:url" content="https://ka82205.github.io/mh370-crowd-forecast/">
 <meta property="og:image" content="https://ka82205.github.io/mh370-crowd-forecast/og.png">
 <meta property="og:image:width" content="1200">
@@ -39,12 +39,13 @@ body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 "Fira Sans",s
 h1,h2,.num,.seg,button{font-family:"Fira Sans Condensed","Arial Narrow",system-ui,sans-serif}
 h1,h2{font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,3.4vw,50px)}h2{font-size:clamp(28px,2.8vw,40px)}
-p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
 .band{padding:clamp(36px,4.5vw,72px) var(--gut)}
 svg text{font:400 13px "Fira Sans",system-ui,sans-serif;fill:var(--ink)}
 .halo{paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--scan);outline-offset:3px}
 [hidden]{display:none!important}
+#simple,#nerds{scroll-margin-top:90px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px var(--gut);border-bottom:1.5px solid var(--ink)}
 nav b{font:600 20px/1 "Fira Sans Condensed","Arial Narrow",sans-serif}nav div{display:flex;border:1.5px solid var(--ink)}
 nav a{display:grid;place-items:center;height:42px;padding:0 16px;font:500 16px/1 "Fira Sans Condensed","Arial Narrow",sans-serif;text-decoration:none;white-space:nowrap}
@@ -61,7 +62,8 @@ nav a[aria-current]{background:var(--ink);color:var(--sea)}
 #s-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);padding-left:var(--gut)}
 #s-top>div:first-child{align-self:center;padding-block:32px}#s-top p{margin-top:20px}
 #s-where{height:clamp(600px,calc(100vh - 60px),780px);border-left:1.5px solid var(--ink)}#s-where canvas{filter:blur(2.5px)}
-@media(max-width:900px){#s-top{display:block;padding:0}#s-top>div:first-child{padding:24px var(--gut) 22px}#s-top p{margin-top:14px;font-size:18px}#s-where{height:clamp(440px,125vw,660px);border:solid var(--ink);border-width:1.5px 0}}
+#s-top .more{color:var(--soft);font-size:17px}
+@media(max-width:900px){#s-top .more{display:none}#s-top{display:block;padding:0}#s-top>div:first-child{padding:24px var(--gut) 22px}#s-top p{margin-top:14px;font-size:18px}#s-where{height:clamp(440px,125vw,660px);border:solid var(--ink);border-width:1.5px 0}}
 </style>
 <main id="simple">
 <section id="s-top">
@@ -69,8 +71,64 @@ nav a[aria-current]{background:var(--ink);color:var(--sea)}
     <h1>Our best guess: MH370 is about 1,200 miles west of Perth, Australia</h1>
     <p>The plane vanished in 2014 with 239 people on board, and nobody has found it. We combined 18 expert guesses about where it went down, the same way people combine election polls.</p>
     <p>The pink is where it most likely is.</p>
+    <p class="more">Keep going for <a href="#night">the night it vanished</a>, <a href="#wreckage">the wreckage</a>, <a href="#pin">a map for your own guess</a> and <a href="#questions">common questions</a>.</p>
   </div>
   <div class="chart" id="s-where"><canvas></canvas><svg role="img" aria-label="Map from Malaysia to Australia. The plane took off from Kuala Lumpur, was last seen on radar north of Sumatra, and most likely went down in the Indian Ocean about 1,200 miles west of Perth."></svg></div>
+</section>
+
+<style>
+/* The night is always dark: its own color scheme switches every color above. */
+#night{color-scheme:dark;background:var(--sea);color:var(--ink);border-block:1.5px solid var(--line);display:grid;grid-template:"head map" auto "steps map" 1fr "ctl map" auto/minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,3vw,48px);padding-left:var(--gut)}
+#n-head{grid-area:head;padding-top:clamp(36px,4.5vw,64px)}#n-head p{margin-top:12px;color:var(--soft)}
+#n-steps{grid-area:steps;list-style:none;margin:20px 0 0;padding:0}
+#n-steps button{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;height:auto;padding:9px 0;border:0;font:400 18px/1.38 "Fira Sans",system-ui,sans-serif;color:var(--soft);text-align:left}
+#n-steps b{font:600 20px/1.2 "Fira Sans Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#n-steps button:hover,#n-steps [aria-current] button{color:var(--ink)}#n-steps [aria-current] b{color:var(--odds)}
+#n-ctl{grid-area:ctl;display:flex;gap:10px;padding:18px 0 clamp(36px,4.5vw,64px)}
+#n-ctl button{height:52px;padding:0 24px;font-size:20px;font-weight:600}#n-play{background:var(--ink);color:var(--sea);min-width:148px}#n-play:hover{background:var(--soft)}
+#n-ctl button:disabled{opacity:.4;cursor:default}
+#n-map{grid-area:map;min-height:clamp(640px,calc(100vh - 40px),880px)}
+#n-clock{position:absolute;left:14px;top:16px;font:600 clamp(32px,3.4vw,48px)/1 "Fira Sans Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 5px var(--sea),0 0 5px var(--sea),0 0 9px var(--sea)}
+@media(min-width:901px){#n-back,#n-next{display:none}}
+@media(max-width:900px){#night{grid-template:"head" auto "map" auto "steps" auto "ctl" auto/minmax(0,1fr);padding:0}
+#n-head{padding:32px var(--gut) 18px}#n-map{min-height:0;height:clamp(370px,100vw,640px);border:solid var(--line);border-width:1px 0}
+#n-steps{margin:0;padding:16px var(--gut) 0;min-height:122px}#n-steps li:not([aria-current]),#n-steps b{display:none}#n-steps button{display:block;padding:0;font-size:19px;cursor:default}
+#n-ctl{padding:14px var(--gut) 34px}#n-ctl button{flex:1;padding:0 8px;min-width:0}#n-play{order:-1;flex:1.6!important}}
+</style>
+<section id="night">
+  <div id="n-head"><h2>The night it vanished</h2><p>March 8, 2014, Malaysia time.</p></div>
+  <ol id="n-steps">
+    <li data-t="42"><button type="button"><b>12:42 am</b><span>MH370 takes off from Kuala Lumpur, headed for Beijing.</span></button></li>
+    <li data-t="79.5"><button type="button"><b>1:19 am</b><span>The last words from the cockpit: “Good night, Malaysian three seven zero.”</span></button></li>
+    <li data-t="81.9"><button type="button"><b>1:21 am</b><span>It drops off the controllers’ screens. Military radar sees it turn back.</span></button></li>
+    <li data-t="112.5"><button type="button"><b>1:52 am</b><span>It passes Penang. A cell tower picks up the co-pilot’s phone for a moment.</span></button></li>
+    <li data-t="142.2"><button type="button"><b>2:22 am</b><span>Military radar loses it. Nobody has seen the plane since.</span></button></li>
+    <li data-t="145.5"><button type="button"><b>2:25 am</b><span>Its satellite link comes back on, and soon it turns south. The dots show routes it could have flown.</span></button></li>
+    <li data-t="221.05"><button type="button"><b>3:41 am</b><span>About once an hour, a satellite says hello and the plane answers. The delay shows how far away it was, and that makes a circle.</span></button></li>
+    <li data-t="433.97"><button type="button"><b>7:13 am</b><span>It’s still flying. The airline calls it by satellite phone, and nobody picks up.</span></button></li>
+    <li data-t="499.5"><button type="button"><b>8:19 am</b><span>The last signal, most likely as the fuel ran out. It was somewhere on the pink line, so that’s where ships search.</span></button></li>
+  </ol>
+  <div id="n-ctl"><button type="button" id="n-back">Back</button><button type="button" id="n-play">Play</button><button type="button" id="n-next">Next</button></div>
+  <div class="chart" id="n-map"><canvas role="img" aria-label="Map of the flight. It leaves Kuala Lumpur, turns back over Malaysia, drops off radar north of Sumatra, then flies south over the Indian Ocean for about six hours."></canvas><b id="n-clock" aria-hidden="true">12:42 am</b></div>
+</section>
+
+<style>
+#wreckage h2+p{margin-top:14px;max-width:74ch}
+#w-map{margin-top:26px;aspect-ratio:112/51.4;border:1.5px solid var(--ink)}#w-map canvas{filter:blur(1.2px)}
+@keyframes flow{from{stroke-dashoffset:1}}.flow{stroke-dasharray:1;opacity:.6}#w-map.afloat .flow{animation:flow 5s ease-in-out backwards}
+#w-key{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 26px;font-size:16px;line-height:1.35}
+#w-key li{display:flex;align-items:center;gap:9px}#w-key svg{flex:none;height:16px}
+@media(max-width:700px){#w-map{margin-inline:calc(-1*var(--gut));border-width:1.5px 0;aspect-ratio:89/54.8}#w-key{font-size:15px}}
+</style>
+<section class="band" id="wreckage">
+  <h2>Pieces of it drifted all the way to Africa</h2>
+  <p>The heavy parts sank. Light pieces floated, and the ocean carried them west for a year or more. Investigators list <a href="https://www.mot.gov.my/en/Laporan%20MH%20370/Summary%20of%20Debris%20Recovered%20-%20Updated%2030%20Dec%202018.pdf" target="_blank" rel="noopener">21 pieces</a> as confirmed or likely from MH370, found 2,200 to 4,100 miles from our best guess. Tap a dot to see what it was.</p>
+  <div class="chart" id="w-map"><canvas></canvas><svg role="img" aria-label="Map of the Indian Ocean. Lines run from our best guess, west of Australia, to 21 dots on the coasts of Réunion, Mauritius, Madagascar, Tanzania, Mozambique and South Africa."></svg><div class="tip" hidden></div></div>
+  <ul id="w-key">
+    <li><svg width="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="var(--ink)"/></svg>3 confirmed</li>
+    <li><svg width="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>18 likely or almost certain</li>
+    <li><svg width="34" viewBox="0 0 34 16"><path d="M1 11C8 2 14 14 21 7S30 4 33 6" fill="none" stroke="var(--scan)" stroke-width="1.8"/></svg>Ways a piece could have drifted, from a computer model</li>
+  </ul>
 </section>
 
 <style>
@@ -108,6 +166,50 @@ nav a[aria-current]{background:var(--ink);color:var(--sea)}
   <div id="s-odds">
     <div><div id="s-ships" aria-hidden="true"></div><b class="num">1 in 20</b><p>is the chance we give this season’s search of finding it. A ship <a href="https://www.techtimes.co.uk/ocean-infinity-resumes-mh370-search-1810843" target="_blank" rel="noopener">went back out on December 6</a>.</p></div>
     <div><div id="s-squares" aria-hidden="true"></div><b class="num">1 in 100</b><p>is the chance we give the single best spot left to check. <a href="https://www.google.com/maps/search/?api=1&amp;query=-33.88%2C95.38" target="_blank" rel="noopener">See that spot on Google Maps</a>.</p></div>
+  </div>
+</section>
+
+<style>
+#pin{background:var(--shoal);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px clamp(28px,5vw,76px);align-items:start}
+#pin h2+p{margin-top:14px}
+#p-map{aspect-ratio:1;border:1.5px solid var(--ink);cursor:crosshair}
+#p-out{margin-top:26px}#p-odds{font-size:clamp(56px,6.4vw,92px)}#p-odds.long{font-size:clamp(38px,4.4vw,60px)}#p-cap{margin-top:8px;max-width:34ch;text-wrap:balance}
+#p-out dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:20px 0 0;border-top:1.5px solid var(--ink);font-size:17px;line-height:1.35}
+#p-out dt,#p-out dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}#p-out dt{padding-right:20px;color:var(--soft)}#p-out dd{font-weight:500}
+#p-copy{height:52px;margin-top:20px;padding:0 24px;font-size:19px;font-weight:600;background:var(--ink);color:var(--sea)}#p-copy:hover{background:var(--soft)}
+#p-link{display:block;width:100%;height:44px;margin-top:10px;padding:0 12px;border:1.5px solid var(--ink);border-radius:0;background:var(--sea);color:var(--ink);font:16px "Fira Sans",system-ui,sans-serif}
+@media(max-width:900px){#pin{grid-template-columns:minmax(0,1fr)}#pin>div:first-child{display:contents}#p-map{order:1}#p-out{order:2;margin-top:0}#pin h2+p{margin-top:-14px}}
+</style>
+<section class="band" id="pin">
+  <div>
+    <h2>Where would you look?</h2>
+    <p id="p-how">Tap the map to drop your own pin, and see how it compares with ours and the experts’.</p>
+    <div id="p-out" aria-live="polite" hidden>
+      <b class="num" id="p-odds"></b><p id="p-cap"></p>
+      <dl><dt>Your pin</dt><dd id="p-at"></dd><dt>Searched yet?</dt><dd id="p-seen"></dd><dt>From our best spot</dt><dd id="p-far"></dd><dt>Closest expert</dt><dd id="p-who"></dd></dl>
+      <button type="button" id="p-copy">Copy a link to your pin</button><input id="p-link" readonly aria-label="Link to your pin" hidden>
+    </div>
+  </div>
+  <div class="chart" id="p-map" tabindex="0" role="application" aria-label="Map of the ocean west of Australia. Tap it, or use the arrow keys, to place your pin."><canvas></canvas><svg aria-hidden="true"></svg></div>
+</section>
+
+<style>
+#questions{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px clamp(28px,5vw,76px)}
+#questions details{margin:0;border-top:1.5px solid var(--ink)}#questions details:last-child{border-bottom:1.5px solid var(--ink)}
+#questions summary{min-height:60px;padding:8px 0;font-size:20px;line-height:1.25;list-style:none}#questions summary::-webkit-details-marker{display:none}#questions summary::before{flex:none}
+#questions details p{padding:0 0 20px 24px}
+@media(max-width:900px){#questions{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="questions">
+  <h2>Questions people ask</h2>
+  <div>
+    <details open><summary>Why is it so hard to find?</summary><p>The ocean floor there is nearly 3 miles down at our best spot, pitch dark and a long way from land. Ships have already scanned about 88,000 square miles of it, an area the size of Minnesota.</p></details>
+    <details><summary>Is anyone still looking?</summary><p>Yes. A company called Ocean Infinity went back out <a href="https://www.aljazeera.com/news/2026/12/7/search-for-missing-malaysia-airlines-flight-mh370-resumes" target="_blank" rel="noopener">on December 6, 2026</a>. Malaysia pays it $70 million if it finds the plane and nothing if it doesn’t. The deal runs until June 30, 2027.</p></details>
+    <details><summary>Can’t we just spot it on satellite photos?</summary><p>No. Sunlight <a href="https://oceanservice.noaa.gov/facts/light_travel.html" target="_blank" rel="noopener">barely gets past 650 feet down</a>, and the plane is most likely miles deep. It takes sonar, which means a ship has to be right there.</p></details>
+    <details><summary>How do we know it’s in the Indian Ocean?</summary><p>Two separate clues agree. The satellite signals <a href="https://doi.org/10.1017/S037346331400068X" target="_blank" rel="noopener">fit a flight south</a>, not north, and every likely piece of the plane washed up on the far side of that ocean.</p></details>
+    <details><summary>Didn’t someone find it with radio waves?</summary><p>Richard Godfrey, a retired engineer, says old ham radio logs show the plane’s path. The scientist who created that radio system <a href="https://mh370.radiantphysics.com/2021/12/19/wspr-cant-find-mh370/" target="_blank" rel="noopener">says the logs can’t do that</a>. We count the idea, but only a little.</p></details>
+    <details><summary>Why did it turn around?</summary><p>Nobody knows. Malaysia’s investigators said in 2018 that the turn <a href="https://www.aljazeera.com/news/2018/7/30/mh370-probe-fails-to-find-disappearance-cause-foul-play-likely" target="_blank" rel="noopener">was made by hand</a>, and that they couldn’t rule out someone else stepping in. They found no cause. This site is only about where the plane is, not why.</p></details>
+    <details><summary>Can I check your work?</summary><p>Please do. The <a href="https://github.com/KA82205/mh370-crowd-forecast" target="_blank" rel="noopener">code and every number</a> are public, and the <a href="#nerds">nerd page</a> links to the source of each guess.</p></details>
   </div>
 </section>
 
@@ -195,6 +297,7 @@ header{position:relative;display:flex;flex-direction:column}
 #mix h2{margin-top:clamp(40px,5vw,72px)}#mix h2+p{margin-top:12px}
 #mixes{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 8px}
 button{height:44px;padding:0 16px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer}
+button small{margin-left:9px;font-size:15px;font-weight:500;opacity:.72;font-variant-numeric:tabular-nums}
 button:hover{background:var(--sea)}button[aria-pressed=true]{background:var(--ink);color:var(--sea)}
 #live{display:none}
 #dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(20px,4vw,56px)}
@@ -217,7 +320,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bor
     <div><b class="num" id="f-odds">1 in 20</b><p>chance this season’s search finds it, if the ship covers the best 7,429 km² of new seabed left in its zone.</p></div>
   </div>
   <h2>Believe different clues and the odds move</h2>
-  <p>Every setting here is a judgement call, and the starting values are our own picks. The map, the numbers and the charts below all follow. For the first four, the number is the chance that this kind of clue points the right way at all.</p>
+  <p>Every setting here is a judgment call, and the starting values are our own picks. The map, the numbers and the charts below all follow. The number on each button is the middle of the odds with that mix. For the first four, the number is the chance that this kind of clue points the right way at all.</p>
   <div id="live" aria-hidden="true"><span><b id="l-mid">34.2°S</b>middle</span><span><b id="l-new">65%</b>unscanned</span><span><b id="l-odds">1 in 20</b>this season</span></div>
   <div id="mixes">
     <button type="button" data-mix="base">Starting mix</button>
@@ -276,6 +379,24 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bor
 </div></section>
 
 <style>
+#test{padding-top:0}#test h2+p{margin-top:12px}
+#tests{list-style:none;margin:18px 0 0;padding:0;font-size:16px;line-height:1.3}
+#tests li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr) 56px;gap:0 18px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}
+#tests li:first-child{min-height:26px;border-bottom:1.5px solid var(--ink)}
+#tests small{display:block;font-size:14px;color:var(--soft)}#tests em{font-style:normal;font-size:15px}
+.lane{position:relative;align-self:stretch;background:linear-gradient(var(--line) 0 0) 20% 0/1px 100% no-repeat,linear-gradient(var(--line) 0 0) 45% 0/1px 100% no-repeat,linear-gradient(var(--line) 0 0) 70% 0/1px 100% no-repeat,linear-gradient(var(--line) 0 0) 95% 0/1px 100% no-repeat}
+.lane i{position:absolute;top:50%;height:14px;margin-top:-7px;background:var(--odds);opacity:.34}
+.lane svg{position:absolute;top:50%;width:18px;height:18px;margin:-9px}
+.lane b{position:absolute;bottom:3px;transform:translateX(-50%);font-size:14px;font-weight:400;color:var(--soft);background:var(--sea);padding:0 4px;white-space:nowrap}
+@media(max-width:640px){#tests{font-size:15px}#tests li{grid-template-columns:minmax(0,1fr) 54px;padding:9px 0;gap:4px 10px}#tests .lane{grid-area:2/1/3/3;height:24px}#tests li:first-child{padding:0}#tests li:first-child .lane{grid-area:1/1/2/3}#tests em{text-align:right}}
+</style>
+<section class="band" id="test"><div class="in">
+  <h2 id="h-test">Would it have worked before? 10 times out of 15</h2>
+  <p>We replayed history. Each time a new team published, we worked out the 8-in-10 range the crowd had set for the next guess, using only what was out by then. The bar is that range and the mark is where the new guess landed. A forecast that knows its limits would catch about 12 of 15.</p>
+  <ol id="tests"></ol>
+</div></section>
+
+<style>
 #who{background:var(--shoal)}
 table{width:100%;border-collapse:collapse;margin-top:22px;font-size:16px;line-height:1.35}
 th{padding:0 12px 8px 0;text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink)}
@@ -315,18 +436,20 @@ summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::bef
     <li><b>Everyone leans on the same few clues.</b> If those are being misread, all the guesses are wrong together. The forecast allows for that, but nobody knows by how much.</li>
     <li><b>The crowd has missed before.</b> At the end of 2016 it put 71% of its odds inside the area the first search was finishing. Nothing was found there.</li>
     <li><b>Its ranges run a little tight.</b> Replayed through history, 10 of 15 newcomers landed inside the 8-in-10 range it had set for the next guess. It should have been 12.</li>
-    <li><b>The settings are our picks.</b> How far to trust each clue, the chance of a long glide and how often sonar misses are all judgement calls. That’s why they’re sliders.</li>
+    <li><b>The settings are our picks.</b> How far to trust each clue, the chance of a long glide and how often sonar misses are all judgment calls. That’s why they’re sliders.</li>
     <li><b>The scan outlines aren’t perfect.</b> The 2018 area is traced from progress maps, and 2025–26 is worked out from where the ships slowed down. This December’s first week of scanning isn’t crossed off.</li>
     <li><b>Nobody official has checked it.</b> It’s a hobby project built on public numbers, not a search recommendation.</li>
   </ol>
   <details id="maths"><summary>How the numbers are worked out</summary>
     <p>Every guess is placed where it meets the 7th arc, the line on the map where the plane’s last satellite contact puts it. Before any guess comes in, each mile of the arc is as likely as the next.</p>
     <p>A guess can be off for four reasons: the error its team claimed, how much that team has changed its own mind, how far teams miss on their own, and how far everyone using the same clue misses together. On top of that, the trust setting is the chance that a guess means anything at all. Otherwise it counts as noise. The last two kinds of error are learned from how much the guesses disagree. With the starting mix they come out near 2.0 and 2.9 degrees of latitude.</p>
-    <p>Off the arc, a dive is expected to land within about 22 km and a glide within about 83 km, two times in three. Four in five glides carry on to the south-east, the way the plane was heading.</p>
+    <p>Off the arc, a dive is expected to land within about 22 km and a glide within about 83 km, two times in three. Four in five glides carry on to the southeast, the way the plane was heading.</p>
     <p>Scanned seabed keeps a small share of its odds, since sonar can miss. This season’s chance takes the best unscanned seabed between 33°S and 36°S, up to 45 nautical miles either side of the arc, until the area runs out. The real search box hasn’t been published.</p>
   </details>
   <div id="credit">
     <p>Scan outlines and the 7th arc come from the <a href="https://github.com/lilani-dk/mh370-open-search-map" target="_blank" rel="noopener">MH370 Open Search Map</a> (CC BY 4.0), which builds on Geoscience Australia data © the Governments of Australia, Malaysia and China. We put them onto our own grid. The 2025–26 outline uses ship positions from <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Global Fishing Watch</a>. Coastlines are from Natural Earth.</p>
+    <p>On the simple page, the times that night come from Malaysia’s <a href="https://web.archive.org/web/20210620063136/http://mh370.mot.gov.my/MH370SafetyInvestigationReport.pdf" target="_blank" rel="noopener">2018 safety report</a>. The circles and the 30 possible routes are our own simulation of the satellite timings and frequencies published by <a href="https://doi.org/10.1017/S037346331400068X" target="_blank" rel="noopener">Ashton and others</a> in 2015. The wreckage is <a href="https://www.mot.gov.my/en/Laporan%20MH%20370/Summary%20of%20Debris%20Recovered%20-%20Updated%2030%20Dec%202018.pdf" target="_blank" rel="noopener">Malaysia’s list</a>, placed by beach name, and the drift lines are from the open map’s ocean model.</p>
+    <p>Take it apart: <a href="https://github.com/KA82205/mh370-crowd-forecast" target="_blank" rel="noopener">all the code</a>, and <a href="https://github.com/KA82205/mh370-crowd-forecast/blob/main/docs/guesses.csv" target="_blank" rel="noopener">every guess as a spreadsheet</a>.</p>
     <p>The guesses, the scans and the search news are as of December 23, 2026.</p>
   </div>
 </div></section>
@@ -335,17 +458,20 @@ summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::bef
 <script src="data.js"></script>
 <script src="model.js"></script>
 <script src="map.js"></script>
+<script src="night.js"></script>
 <script src="simple.js"></script>
 <script src="nerds.js"></script>
 <script>
 {
-// Two pages in one: #nerds shows the detailed one, anything else the simple one.
+// Two pages in one: #nerds shows the detailed one, anything else the simple one. #night, #wreckage, #pin and #questions go to that part,
+// and a link such as #pin=34.10S,95.20E brings its pin along.
 const show = () => {
-  const nerds = location.hash === '#nerds';
+  const nerds = location.hash === '#nerds', part = location.hash.length > 1 && $(location.hash.slice(1));
   $('simple').hidden = nerds; $('nerds').hidden = !nerds;
   document.querySelectorAll('nav a').forEach(a => a.hash === (nerds ? '#nerds' : '#simple') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (nerds) startNerds();
-  scrollTo(0, 0);
+  if (dropPin(location.hash)) return;
+  if (part && part.parentNode === $('simple')) part.scrollIntoView(); else scrollTo(0, 0);
 };
 addEventListener('hashchange', show);
 show();
