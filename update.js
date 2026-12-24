@@ -150,7 +150,7 @@ async function main() {
   fs.writeFileSync(AT('docs/live.js'), `// Written by update.js: the search ship and what it has worked on this season. From the MH370 Open Search Map (CC BY 4.0), with ship positions\n// from Global Fishing Watch and MH370-CAPTION. Latitudes are degrees south. "cells" is packed like SCANS in data.js.\nconst LIVE=${JSON.stringify(live)};\n`);
   const readme = fs.readFileSync(AT('README.md'), 'utf8'), i = readme.indexOf(MARK[0]), k = readme.indexOf(MARK[1]);
   if (i >= 0 && k > i) fs.writeFileSync(AT('README.md'), readme.slice(0, i) + table(a, live) + readme.slice(k + MARK[1].length));
-  const what = [!same || force ? null : 'checked, nothing new', !was || was.ship.seen !== live.ship.seen ? `ship at ${live.ship.at[0].toFixed(1)}S ${live.ship.at[1].toFixed(1)}E` : null, !was || was.season.cells !== live.season.cells ? `scans to ${live.season.to}` : null].filter(Boolean).join(', ') || 'rebuilt by hand';
+  const what = [!same || force ? null : 'checked, nothing new', !was || was.ship.seen !== live.ship.seen ? `ship at ${live.ship.at[0].toFixed(1)}S ${live.ship.at[1].toFixed(1)}E` : null, !was || was.season.cells !== live.season.cells ? `scans to ${live.season.to}` : null].filter(Boolean).join(', ') || (force ? 'rebuilt by hand' : 'small changes');
   console.log(`Updated: ${what}. ${live.season.km2} square km scanned this season; the rest of it finds the plane 1 time in ${(1 / a.season).toFixed(1)}; best spot ${a.la.toFixed(2)}S ${a.lo.toFixed(2)}E.`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=true\nwhat=${what}\n`);
 }

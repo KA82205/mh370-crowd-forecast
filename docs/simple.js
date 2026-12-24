@@ -72,8 +72,8 @@ function search(V) {
   const bold = 'font-weight:600', bx = X(bestLo), by = Y(bestLa), end = small ? 12 : 18;
   let g = '';
   if (SEASON) g += patch(V, 'fill="var(--scan)" fill-opacity=".38" stroke="var(--scan)" stroke-width="2" stroke-linejoin="round"');
-  const way = SHIP_HERE ? [...SHIP.trail, SHIP.at] : SHIP.trail;
-  if (way.length > 1) g += `<path d="M${way.map(p => V.P(p)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-opacity=".6" stroke-linejoin="round"/>`;
+  const path = Array.isArray(SHIP.trail[0]?.[0]) ? SHIP.trail : [SHIP.trail];      // in pieces, or in one piece from an older live.js
+  g += `<path d="${path.map((t, i) => 'M' + (SHIP_HERE && i === path.length - 1 ? [...t, SHIP.at] : t).map(p => V.P(p)).join('L')).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".55" stroke-linejoin="round"/>`;
   taken.push([bx - 12, by - 32, bx + 12, by + 4]);
   if (SHIP_HERE) {
     const x = X(SHIP.at[1]), y = Y(SHIP.at[0]), w = small ? 36 : 46, h = w / 2;
