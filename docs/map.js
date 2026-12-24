@@ -1,5 +1,5 @@
 // Map drawing shared by both pages: a Mercator chart with south down. A canvas shows the seabed grid, an SVG goes on top.
-// Needs data.js and model.js.
+// Needs data.js and model.js, which brings in live.js when it is there.
 
 const $ = id => document.getElementById(id);
 const RAD = Math.PI / 180;
@@ -43,8 +43,15 @@ const text = (x, y, s, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"
 // The path through a row of [x, y] points with its corners rounded off.
 const curve = p => `M${p[0]}` + p.slice(1).map(([x, y], i) => { const [u, v] = p[i + 2] || [x, y]; return `Q${x.toFixed(1)},${y.toFixed(1)} ${((x + u) / 2).toFixed(1)},${((y + v) / 2).toFixed(1)}`; }).join('');
 
+// The search ship and the seabed it has worked on this season, from live.js. SHIP_HERE: is it in the search region?
+const SHIP = NOW?.ship, SEASON = NOW?.season, SHIP_HERE = !!SHIP && SHIP.at[0] > 30 && SHIP.at[0] < 40 && SHIP.at[1] > 88 && SHIP.at[1] < 100;
+const BOAT = 'M1 13H39L34 22H6ZM8 12V5H20V12ZM11 4V0H14V4ZM25 12V9H32V12Z';
+const boat = (V, w) => `<path d="${BOAT}" transform="translate(${(V.X(SHIP.at[1]) - w / 2).toFixed(1)},${(V.Y(SHIP.at[0]) - w * 0.32).toFixed(1)}) scale(${w / 40})" fill="var(--ink)" stroke="var(--sea)" stroke-width="${160 / w}" stroke-linejoin="round" paint-order="stroke"/>`;
+const patch = (V, o) => `<path d="${SEASON.outline.flat().map(r => 'M' + r.map(q => V.P(q)).join('L') + 'Z').join('')}" fill-rule="evenodd" ${o}/>`;
+const dayOf = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 // The seabed grid on a canvas. size() works out which cell every pixel shows, paint() colors them in.
-// stripes: mark scanned seabed. pink: show the odds. clear: leave everything but the odds see-through.
+// stripes: mark scanned seabed. seen: which seabed that is. pink: show the odds. clear: leave everything but the odds see-through.
 function seabed(cv) {
   const cx = cv.getContext('2d');
   let look, img, V, was = '';
@@ -68,14 +75,14 @@ function seabed(cv) {
         }
       }
     },
-    paint(f, { stripes = true, pink = true, clear = false } = {}) {
+    paint(f, { stripes = true, seen = f.seen, pink = true, clear = false } = {}) {
       const sea = color('--sea'), shoal = color('--shoal'), hot = color('--odds'), edge = color('--scan');
       const top = f.top ??= Float64Array.from(f.odds).sort()[Math.floor(CELLS * 0.997)];
       const pack = (c, a = 255) => (a << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, EDGE = pack(edge), w = cv.width, h = cv.height;
       const ink = new Uint32Array(CELLS + 1), hatch = new Uint32Array(CELLS + 1), on = new Uint8Array(CELLS + 1);      // the extra cell is open sea
       ink[CELLS] = pack(sea, clear ? 0 : 255);
       for (let i = 0; i < CELLS; i++) {
-        const s = stripes ? f.seen[i] : 0, fade = Math.min(1, (i / COLS + 1) / 14);       // soften the grid's southern edge
+        const s = stripes ? seen[i] : 0, c = i % COLS, fade = Math.min(1, (i / COLS + 1) / 14, (c + 1) / 14, (COLS - c) / 14);       // soften the grid's edges
         const t = pink ? 0.95 * fade * Math.min(1, f.odds[i] / top) ** 0.85 : 0;
         if (clear) { ink[i] = pack(hot, Math.round(255 * t)); continue; }
         let v = 0xff000000, u = v;

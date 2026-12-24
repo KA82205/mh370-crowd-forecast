@@ -42,7 +42,7 @@ function makeMap(id, viewOf, overlay, source) {
     const b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, f = source();
     let hit, d = 17 ** 2, html = '';
     for (const m of V.marks) { const n = (m.x - x) ** 2 + (m.y - y) ** 2; if (n < d) { d = n; hit = m; } }
-    if (hit) html = guessTip(hit.g);
+    if (hit) html = hit.tip ?? guessTip(hit.g);
     else {
       const la = laOf(V.y0 + y / V.k), lo = V.lon0 + x / V.k, [r, c] = cellAt(la, lo).map(Math.floor);
       if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
@@ -58,6 +58,15 @@ function makeMap(id, viewOf, overlay, source) {
 }
 const line = (V, from, to, x, step = 0.2) => { const p = []; for (let la = from; from > to ? la >= to - 1e-6 : la <= to + 1e-6; la += from > to ? -step : step) p.push(V.P(x ? place(milesAt(la), x) : [la, lonAt(la)])); return 'M' + p.join('L'); };
 const mark = (g, x, y, r, o = '') => `<path d="${shape[g.kind](r)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${o}/>`;
+
+// The search ship and the outline of this season's scans.
+const season = V => SEASON ? patch(V, 'fill="var(--scan)" fill-opacity=".34" stroke="var(--scan)" stroke-width="1.5" stroke-linejoin="round"') : '';
+const shipOn = (V, w) => {
+  if (!SHIP_HERE) return '';
+  const x = V.X(SHIP.at[1]), y = V.Y(SHIP.at[0]);
+  V.marks.push({ x, y, tip: `<b>${SHIP.name}, the search ship</b>Last heard from here on ${new Date(SHIP.seen).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, your time.` });
+  return boat(V, w);
+};
 
 // Latitude and longitude lines plus the striped scale a paper chart carries along its edge.
 function frame(V, step, unit) {
@@ -87,12 +96,17 @@ const big = makeMap('big', (W, H) => {
   if (scans > 0) s += tag(37.6, -52, pre + '2014–17', 'end');
   if (scans > 1) s += tag(27.7, 40, pre + '2018', 'start');
   if (scans > 2) s += tag(34.8, -56, pre + '2025–26', 'end');
+  if (scans > 2 && SEASON) {                   // its name goes left of its first patch, below the 2025–26 one
+    const p = SEASON.outline.flat(2), x = Math.min(...p.map(q => q[1])), y = Math.max(...p.filter(q => q[1] < x + 0.5).map(q => q[0]));
+    s += season(V) + text(X(x) - 7, Math.max(Y(y), Y(34.8) + 34), pre + SEASON.key.replace('-', '–'), 'text-anchor="end" class="halo" style="fill:var(--scantext);font-weight:500"');
+  }
   if (W > 1100 && X(115.86) < W - 60) s += `<circle cx="${X(115.86)}" cy="${Y(31.95)}" r="3.5" fill="var(--ink)"/>` + text(X(115.86) + 9, Y(31.95) + 5, 'Perth') + (X(118) < W - 70 ? text(X(117), Y(26), 'Australia', 'style="font-size:17px"') : '');
   for (const g of latest()) {
     const [la, lo] = g.at || [g.lat, lonAt(g.lat)], x = X(lo), y = Y(la);
     if (y < 0) continue;
     V.marks.push({ x, y, g }); s += mark(g, x, y, small ? 4 : 4.8, 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"');
   }
+  s += shipOn(V, small ? 22 : 28);
   const b = f === now ? boxes[0] : bestBoxes(f.fresh, 1)[0], [ba, bo] = place(b.s, b.x), x = X(bo), y = Y(ba), side = small ? 26 : 48, lw = small ? 95 : 125;
   const dy = [14, 46, -28, 78].find(d => !V.marks.some(m => m.x > x + side - 6 && m.x < x + side + lw + 12 && m.y > y + d - 20 && m.y < y + d + 28)) ?? 14;
   s += `<path d="${boxPath(V, b)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><path d="M${x + 12},${y + Math.sign(dy) * 4}L${x + side},${y + dy - 4}" stroke="var(--ink)"/>` + text(x + side + 5, y + dy, scans ? small ? 'Best unscanned' : 'Best unscanned box' : 'Best box', 'class="halo" style="font-weight:600"') + text(x + side + 5, y + dy + 17, `${deg(ba)} ${bo.toFixed(1)}°E`, 'class="halo"');
@@ -116,26 +130,35 @@ const near = makeMap('near', (W, H) => {
   return { k, lon0: (l0 + l1) / 2 - 0.35 - W / k / 2, y0: (a0 + a1) / 2 - H / k / 2 };
 }, (V, f) => {
   const [grid, edge, labs] = frame(V, 1, 0.5), m = (V.y0 * 2 + V.H / V.k) / 2, mid = laOf(m), lo = Math.min(41.2, laOf(V.y0 + V.H / V.k) + 1), hi = Math.max(10.2, laOf(V.y0) - 1);
-  let s = grid + `<path d="${line(V, lo, hi, 0)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="8 6"/><path id="rim2" d="${line(V, lo, hi, -3)}" fill="none"/><text class="halo" style="font-style:italic;font-size:14px"><textPath href="#rim2" startOffset="50%">7th arc</textPath></text>`;
+  let s = grid + `<path d="${line(V, lo, hi, 0)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="8 6"/><path id="rim2" d="${line(V, lo, hi, -3)}" fill="none"/><text class="halo" style="font-style:italic;font-size:14px"><textPath href="#rim2" startOffset="50%">7th arc</textPath></text>` + season(V);
   [...boxes, again].forEach((b, i) => { const [x, y] = V.P(place(b.s, b.x)).split(',').map(Number); s += `<path d="${boxPath(V, b)}" fill="none" stroke="var(--ink)" stroke-width="2.2"${b === again ? ' stroke-dasharray="5 4"' : ''}/>` + text(x, y + 8, b === again ? 'R' : i + 1, 'text-anchor="middle" class="halo" style="font:600 23px \'Fira Sans Condensed\',\'Arial Narrow\',sans-serif"'); });
   const bar = 50 / 111.2 / Math.cos(mid * RAD) * V.k;
+  s += shipOn(V, 34);
   return s + labs + edge + `<path d="M14,20V26H${14 + bar}V20" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` + text(14 + bar + 7, 27, '50 km', 'class="halo"');
 }, () => now);
 
 // ---------- the pooled answer over time ----------
 let track = [];
 const BLOCKS = [[2014.76, 2017.05, 32.8, 39.5, 'First search'], [2018.06, 2018.41, 26.9, 36.1, '2018'], [2025.15, 2025.24, 34, 35.9, ''], [2025.99, 2026.06, 34, 35.9, '2025–26']];
+const yearOf = iso => { const y = Number(iso.slice(0, 4)); return y + (Date.parse(iso) - Date.UTC(y)) / (Date.UTC(y + 1) - Date.UTC(y)); };
+if (SEASON) { const p = SEASON.outline.flat(2).map(q => q[0]); BLOCKS.push([yearOf(SEASON.from), yearOf(SEASON.to), Math.min(...p), Math.max(...p), SEASON.key.replace('-', '–')]); }
+const TODAY = NOW ? yearOf(NOW.checked) : 2026.98;               // the chart ends when the map was last checked
 let T;
 function drawTrack() {
   const box = $('track'), sv = box.querySelector('svg'), W = box.clientWidth, H = box.clientHeight, small = W < 620;
   if (!W || !track.length) return;
-  const l = 44, r = small ? 14 : 92, t = 14, b = 48, X = d => l + (d - 2014.3) / (2027.05 - 2014.3) * (W - l - r), Y = la => t + (la - 19) / (42 - 19) * (H - t - b);
+  const l = 44, r = small ? 14 : 92, t = 14, b = 48, X = d => l + (d - 2014.3) / (TODAY + 0.07 - 2014.3) * (W - l - r), Y = la => t + (la - 19) / (42 - 19) * (H - t - b);
   T = { X, Y, W, H, marks: [] };
   let s = '';
   for (let la = 20; la <= 40; la += 5) s += `<path d="M${l},${Y(la)}H${W - r}" stroke="var(--line)" stroke-width=".8"/>` + text(l - 8, Y(la) + 4, `${la}°S`, 'text-anchor="end" style="fill:var(--soft)"');
-  for (let y = 2015; y <= 2027; y += small ? 3 : 1) s += `<path d="M${X(y)},${H - b}v5" stroke="var(--ink)"/>` + text(X(y), H - b + 19, y, 'text-anchor="middle" style="fill:var(--soft)"');
-  for (const [a, z, p, q, name] of BLOCKS) s += `<rect x="${X(a)}" y="${Y(p)}" width="${Math.max(3, X(z) - X(a))}" height="${Y(q) - Y(p)}" fill="var(--shoal)" stroke="var(--scan)"/>` + (name ? `<path d="M${(X(a) + X(z)) / 2},${Y(q)}V${H - b - 20}" stroke="var(--scan)"/>` + text((X(a) + X(z)) / 2, H - b - 7, small && name[0] === 'F' ? '2014–17' : name === 'First search' ? 'Scanned 2014–17' : name, 'text-anchor="middle" class="halo" style="fill:var(--scantext);font-weight:500"') : '');
-  const end = 2026.98, seg = k => track.map((p, i) => `${X(p.d).toFixed(1)},${Y(p[k]).toFixed(1)}L${X(track[i + 1] ? track[i + 1].d : end).toFixed(1)},${Y(p[k]).toFixed(1)}`);
+  for (let y = 2015; y <= TODAY + 0.07; y += small ? 3 : 1) s += `<path d="M${X(y)},${H - b}v5" stroke="var(--ink)"/>` + text(X(y), H - b + 19, y, 'text-anchor="middle" style="fill:var(--soft)"');
+  let last = -99;                              // where the last name went: skip one that would touch it
+  for (const [a, z, p, q, title] of BLOCKS) {
+    const at = (X(a) + X(z)) / 2, name = title && at - last > 58 ? title : '';
+    if (name) last = at;
+    s += `<rect x="${X(a)}" y="${Y(p)}" width="${Math.max(3, X(z) - X(a))}" height="${Y(q) - Y(p)}" fill="var(--shoal)" stroke="var(--scan)"/>` + (name ? `<path d="M${(X(a) + X(z)) / 2},${Y(q)}V${H - b - 20}" stroke="var(--scan)"/>` + text((X(a) + X(z)) / 2, H - b - 7, small && name[0] === 'F' ? '2014–17' : name === 'First search' ? 'Scanned 2014–17' : name, 'text-anchor="middle" class="halo" style="fill:var(--scantext);font-weight:500"') : '');
+  }
+  const end = TODAY, seg = k => track.map((p, i) => `${X(p.d).toFixed(1)},${Y(p[k]).toFixed(1)}L${X(track[i + 1] ? track[i + 1].d : end).toFixed(1)},${Y(p[k]).toFixed(1)}`);
   s += `<path d="M${seg('north').join('L')}L${seg('south').map(q => q.split('L').reverse().join('L')).reverse().join('L')}Z" fill="var(--odds)" opacity=".17"/>`;
   s += `<path d="M${l},${H - b}H${W - r}" stroke="var(--ink)" stroke-width="1.5"/>`;
   for (const g of GUESSES) if (g.lo) s += `<path d="M${X(g.d)},${Y(Math.max(19, g.lo))}V${Y(g.hi)}" stroke="var(--ink)" stroke-width="1" opacity=".45"/>`;
@@ -174,6 +197,9 @@ function drawTable(pull) {
     return `<tr><td><svg viewBox="-7 -7 14 14"><path d="${shape[g.kind](5)}"/></svg>${link(g)}<small>${CLUE[g.kind]}, ${g.when}</small></td><td>${says(g)}</td><td><div class="pull"><span>${v < 0 ? `${-v} km south ${bar}` : ''}</span><span>${v > 0 ? `${bar} ${v} km north` : v ? '' : 'Next to none'}</span></div></td></tr>`;
   }).join('');
 }
+$('f-left').textContent = SEASON_KM2.toLocaleString('en');
+$('k-ship').hidden = !SHIP_HERE;
+if (NOW) $('k-checked').textContent = `, last checked ${new Date(NOW.checked).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
 $('old').innerHTML = GUESSES.filter(g => !current.has(g.id)).map(g => `<li>${link(g)}, ${g.when}: ${says(g)}</li>`).join('');
 
 // ---------- would it have worked before? ----------
@@ -220,7 +246,7 @@ function update(first) {
   $('f-range').textContent = `${deg(now.north)} to ${deg(now.south)}`;
   $('f-km').textContent = (Math.round((milesAt(now.north) - milesAt(now.south)) * 0.1852) * 10).toLocaleString('en');
   $('f-new').textContent = $('l-new').textContent = whole(now.unscanned);
-  $('f-odds').textContent = $('l-odds').textContent = `1 in ${Math.round(1 / now.season)}`;
+  $('f-odds').textContent = $('l-odds').textContent = now.season > 0.001 ? `1 in ${Math.round(1 / now.season)}` : 'Near 0';
   $('cap').textContent = scans ? `If the guesses are right, the searches ${['', 'up to 2017', 'up to 2018', 'so far'][scans]} had a ${whole(1 - shown.survive)} chance of finding the plane. They didn’t, so the odds move to what’s left.` : 'Nothing is crossed off. This is what the guesses say on their own.';
   const spot = (b, name, more = '') => { const [la, lo] = place(b.s, b.x); return `<li><i>${name}</i><b>${deg(la)} ${lo.toFixed(1)}°E</b><strong>${pct(b.share)}</strong><span></span><span>${Math.round(Math.abs(b.x) * 1.852)} km ${b.x > 0 ? 'southeast' : 'northwest'} of the arc${more}</span></li>`; };
   $('spots').innerHTML = boxes.map((b, i) => spot(b, i + 1)).join('') + spot(again, 'R', `, scanned in ${again.by}`);

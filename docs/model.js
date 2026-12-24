@@ -1,9 +1,12 @@
 // The forecast itself. Works in nautical miles along and across the 7th arc; latitudes are degrees south.
-// Needs data.js (GUESSES, REPLACED, ARC, SCANS, GRID).
+// Needs data.js (GUESSES, REPLACED, ARC, SCANS, GRID). Uses live.js (LIVE) when it is there: the search ship and this season's scans.
 
 const CLUES = ['path', 'drift', 'radio', 'other'];
+const NOW = typeof LIVE === 'undefined' ? null : LIVE;
 const SCAN_KEYS = ['2014-17', '2018', '2025-26'];
-const SEASON_KM2 = 7429;                       // seabed left under this season's contract
+if (NOW?.season) { SCANS[NOW.season.key] = NOW.season.cells; SCAN_KEYS.push(NOW.season.key); }
+const CONTRACT_KM2 = 7429;                     // seabed left under the contract when this season began
+const SEASON_KM2 = Math.max(0, CONTRACT_KM2 - (NOW?.season?.km2 ?? 0));      // and what is left of it now
 const CELL_KM2 = 4 * 2 * 1.852 ** 2;
 const START = { path: 90, drift: 85, radio: 10, other: 3, glide: 25, sonar: 85 };      // the starting settings, in per cent
 
@@ -136,8 +139,9 @@ function spread(glide) {
   return a.map((v, i) => (1 - glide) * v / sa + glide * b[i] / sb);
 }
 // sonar = chance that a scan from 2018 on spots a wreck it passes over; the first search misses a third as often.
+// scans = how many searches to cross off; 3 or more means all of them.
 function forecast(post, { glide, sonar, scans = 3 }) {
-  const hit = [1 - (1 - sonar) / 3, sonar, sonar], used = SCAN_KEYS.slice(0, scans), kern = spread(glide);
+  const hit = SCAN_KEYS.map((_, n) => n ? sonar : 1 - (1 - sonar) / 3), used = scans < 3 ? SCAN_KEYS.slice(0, scans) : SCAN_KEYS, kern = spread(glide);
   const along = ROW_LAT.map(la => {
     const f = Math.min(Math.max((la - 10) / STEP, 0), N - 1), i = Math.min(Math.floor(f), N - 2);
     const p = post[i] / SLOPE[i], q = post[i + 1] / SLOPE[i + 1];
@@ -167,7 +171,7 @@ function forecast(post, { glide, sonar, scans = 3 }) {
     }
     return ROW_LAT[ROWS - 1];
   };
-  // This season: take the best unscanned seabed in the zone until the contract's area runs out.
+  // The rest of this season: take the best unscanned seabed in the zone until the contract's area runs out.
   zone.sort((a, b) => b[0] - a[0]);
   let area = 0, season = 0;
   for (const [o, room] of zone) { area += room * CELL_KM2; if (area > SEASON_KM2) break; season += o * room; }

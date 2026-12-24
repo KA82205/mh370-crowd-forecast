@@ -1,0 +1,47 @@
+name: Update the search map
+
+on:
+  schedule:
+    - cron: "40 2,8,14,20 * * *"        # every six hours. GitHub sometimes starts these late.
+  workflow_dispatch:                    # the "Run workflow" button
+  push:
+    branches: [main]
+    paths: [update.js, update.test.js, first-week.json, docs/data.js, docs/model.js, .github/workflows/update.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Test the updater
+        if: github.event_name != 'schedule'
+        run: node --test
+      - name: Get the ship and the scans, and run the forecast again
+        id: update
+        run: node update.js
+      - name: Save what changed
+        if: steps.update.outputs.changed == 'true'
+        env:
+          WHAT: ${{ steps.update.outputs.what }}
+        run: |
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add docs/live.js README.md
+          git commit -m "Search map: $WHAT"
+          for n in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
