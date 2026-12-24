@@ -101,9 +101,10 @@ const big = makeMap('big', (W, H) => {
     s += season(V) + text(X(x) - 7, Math.max(Y(y), Y(34.8) + 34), pre + SEASON.key.replace('-', '–'), 'text-anchor="end" class="halo" style="fill:var(--scantext);font-weight:500"');
   }
   if (W > 1100 && X(115.86) < W - 60) s += `<circle cx="${X(115.86)}" cy="${Y(31.95)}" r="3.5" fill="var(--ink)"/>` + text(X(115.86) + 9, Y(31.95) + 5, 'Perth') + (X(118) < W - 70 ? text(X(117), Y(26), 'Australia', 'style="font-size:17px"') : '');
+  const north = [];                            // guesses above the top edge go on the small map in the corner
   for (const g of latest()) {
     const [la, lo] = g.at || [g.lat, lonAt(g.lat)], x = X(lo), y = Y(la);
-    if (y < 0) continue;
+    if (y < 0) { north.push([g, la, lo]); continue; }
     V.marks.push({ x, y, g }); s += mark(g, x, y, small ? 4 : 4.8, 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"');
   }
   s += shipOn(V, small ? 22 : 28);
@@ -114,6 +115,7 @@ const big = makeMap('big', (W, H) => {
   // Where in the world this is.
   const ik = iw / 58, IX = lo => ix + (lo - 70) * ik, IY = la => iy + (yOf(la) - yOf(-16)) * ik;
   s += `<svg x="${ix}" y="${iy}" width="${iw}" height="${ih}" viewBox="${ix} ${iy} ${iw} ${ih}"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="var(--sea)"/><path d="${landPath(IX, IY)}" fill="var(--land)" stroke="var(--ink)" stroke-width=".6"/><rect x="${IX(Math.max(V.lon0, 70.5))}" y="${IY(laOf(V.y0))}" width="${(Math.min(V.lon0 + W / V.k, 127.5) - Math.max(V.lon0, 70.5)) * ik}" height="${H / V.k * ik}" fill="none" stroke="var(--odds)" stroke-width="2"/>${small ? '' : `<circle cx="${IX(101.7)}" cy="${IY(-3.1)}" r="3" fill="var(--ink)"/>` + text(IX(101.7) - 7, IY(-3.1) + 4, 'Kuala', 'text-anchor="end" class="halo"') + text(IX(101.7) - 7, IY(-3.1) + 19, 'Lumpur', 'text-anchor="end" class="halo"')}</svg><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  for (const [g, la, lo] of north) { const x = IX(lo), y = IY(la); V.marks.push({ x, y, g }); s += mark(g, x, y, small ? 2.8 : 3.6, 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"'); }
   return s;
 }, () => shown);
 
@@ -163,8 +165,11 @@ function drawTrack() {
   s += `<path d="M${l},${H - b}H${W - r}" stroke="var(--ink)" stroke-width="1.5"/>`;
   for (const g of GUESSES) if (g.lo) s += `<path d="M${X(g.d)},${Y(Math.max(19, g.lo))}V${Y(g.hi)}" stroke="var(--ink)" stroke-width="1" opacity=".45"/>`;
   s += `<path d="M${seg('mid').join('L')}" fill="none" stroke="var(--odds)" stroke-width="3" stroke-linejoin="round"/>`;
+  let beyond = -999, row = 0;                  // guesses past the top edge: stack the ones that came out around the same time
   for (const g of GUESSES) {
-    const x = X(g.d), y = Math.max(t + 6, Y(g.lat)), on = current.has(g.id);
+    const x = X(g.d), on = current.has(g.id);
+    if (Y(g.lat) < t) { row = x - beyond < 70 ? row + 1 : 0; beyond = x; }
+    const y = Y(g.lat) < t ? t + 6 + 17 * row : Math.max(t + 6, Y(g.lat));
     T.marks.push({ x, y, g }); s += mark(g, x, y, small ? 4 : 5, on ? 'fill="var(--ink)" stroke="var(--sea)" stroke-width="1.5" paint-order="stroke"' : 'fill="var(--sea)" stroke="var(--ink)" stroke-width="1.6"');
     if (Y(g.lat) < t) s += text(x + 10, y + 5, `↑ ${deg(g.lat)}`, 'class="halo"');
   }

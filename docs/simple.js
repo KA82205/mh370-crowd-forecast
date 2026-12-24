@@ -178,7 +178,7 @@ const onLand = (la, lo) => LAND.some(r => {
 });
 function pinMap(V) {
   mineView = V;
-  const { X, Y } = V, size = V.W < 480 ? 14 : 16, arc = [[7.8, 108.11], ...ARC.map(([, lo], i) => [10 + 0.2 * i, lo])];      // carried on to the coast of Java
+  const { X, Y } = V, size = V.W < 480 ? 14 : 16, arc = [[7.8, 108.1], ...ARC.map(([, lo], i) => [TOP + STEP * i, lo])];      // right up to the beach
   let g = land(V) + `<path d="M${arc.map(p => V.P(p)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;
   const ly = Y(15.5);
   let lx = X(lonAt(15.5)) - 14;
@@ -212,7 +212,7 @@ function put(la, lo) {
   $('p-at').textContent = `${mine[0].toFixed(1)}°S, ${mine[1].toFixed(1)}°E`;
   $('p-seen').textContent = share > 0.85 ? `Yes, in ${years}` : share > 0.15 ? `Partly, in ${years}` : 'Not yet';
   $('p-far').textContent = away < 8 ? 'Right on it' : `${milesText(away)} ${wayTo(mine)}`;
-  $('p-who').textContent = `${who}, ${milesText(gap)} away`;
+  $('p-who').textContent = gap < 2 ? `${who}, same spot` : `${who}, ${milesText(gap)} away`;
   $('p-copy').textContent = 'Copy a link to your pin'; $('p-link').hidden = true;
   $('p-out').hidden = false;
   draw['p-map']();

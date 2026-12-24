@@ -11,8 +11,8 @@ const CELL_KM2 = 4 * 2 * 1.852 ** 2;
 const START = { path: 90, drift: 85, radio: 10, other: 3, glide: 25, sonar: 85 };      // the starting settings, in per cent
 
 // ---------- 1. pool the guesses ----------
-const STEP = 0.2, N = 156, HALF = 70;          // crash latitude 10.0 to 41.0 S; shared error up to 14 degrees either way
-const LATS = Array.from({ length: N }, (_, i) => 10 + STEP * i);
+const TOP = 8, STEP = 0.2, N = 166, HALF = 70;          // crash latitude 8.0 S, the coast of Java, to 41.0 S; shared error up to 14 degrees either way
+const LATS = Array.from({ length: N }, (_, i) => TOP + STEP * i);
 const TEAM_ERR = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4.5];          // how far a team misses on its own, degrees
 const CLUE_ERR = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6];      // how far everyone using one clue misses together
 const TEAM_PRIOR = 2.5, CLUE_PRIOR = 3.5;
@@ -56,8 +56,8 @@ function pool(trust, date, skip) {
       const a = new Float64Array(M).fill(1);
       for (const g of q) {
         const v = g.claim ** 2 + revision(g.team, date) ** 2 + te ** 2;
-        const top = t / Math.sqrt(2 * Math.PI * v), noise = (1 - t) / 31;
-        for (let i = 0; i < M; i++) a[i] *= top * Math.exp(-((g.lat - (10 + STEP * (i - HALF))) ** 2) / (2 * v)) + noise;
+        const top = t / Math.sqrt(2 * Math.PI * v), noise = (1 - t) / (STEP * (N - 1));
+        for (let i = 0; i < M; i++) a[i] *= top * Math.exp(-((g.lat - (TOP + STEP * (i - HALF))) ** 2) / (2 * v)) + noise;
       }
       return a;
     }));
@@ -112,17 +112,17 @@ function rangeBefore(g, trust) {
 const ROWS = GRID.rows, COLS = GRID.cols, CELLS = ROWS * COLS;
 const latAt = s => {                           // latitude south at s miles along the arc (s grows northward)
   let lo = 0, hi = ARC.length - 1;             // ARC runs north to south, so its first column falls
-  if (s >= ARC[0][0]) return 10;
-  if (s <= ARC[hi][0]) return 10 + STEP * hi;
+  if (s >= ARC[0][0]) return TOP;
+  if (s <= ARC[hi][0]) return TOP + STEP * hi;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; ARC[m][0] > s ? lo = m : hi = m; }
-  return 10 + STEP * (lo + (ARC[lo][0] - s) / (ARC[lo][0] - ARC[hi][0]));
+  return TOP + STEP * (lo + (ARC[lo][0] - s) / (ARC[lo][0] - ARC[hi][0]));
 };
 const lonAt = la => {                          // longitude of the arc at a latitude south
-  const f = Math.min(Math.max((la - 10) / STEP, 0), ARC.length - 1), i = Math.min(Math.floor(f), ARC.length - 2);
+  const f = Math.min(Math.max((la - TOP) / STEP, 0), ARC.length - 1), i = Math.min(Math.floor(f), ARC.length - 2);
   return ARC[i][1] + (ARC[i + 1][1] - ARC[i][1]) * (f - i);
 };
 const milesAt = la => {
-  const f = Math.min(Math.max((la - 10) / STEP, 0), ARC.length - 1), i = Math.min(Math.floor(f), ARC.length - 2);
+  const f = Math.min(Math.max((la - TOP) / STEP, 0), ARC.length - 1), i = Math.min(Math.floor(f), ARC.length - 2);
   return ARC[i][0] + (ARC[i + 1][0] - ARC[i][0]) * (f - i);
 };
 const ROW_LAT = Float64Array.from({ length: ROWS }, (_, r) => latAt(GRID.s0 + 4 * r + 2));
@@ -147,7 +147,7 @@ function spread(glide) {
 function forecast(post, { glide, sonar, scans = 3 }) {
   const hit = SCAN_KEYS.map((_, n) => n ? sonar : 1 - (1 - sonar) / 3), used = scans < 3 ? SCAN_KEYS.slice(0, scans) : SCAN_KEYS, kern = spread(glide);
   const along = ROW_LAT.map(la => {
-    const f = Math.min(Math.max((la - 10) / STEP, 0), N - 1), i = Math.min(Math.floor(f), N - 2);
+    const f = Math.min(Math.max((la - TOP) / STEP, 0), N - 1), i = Math.min(Math.floor(f), N - 2);
     const p = post[i] / SLOPE[i], q = post[i + 1] / SLOPE[i + 1];
     return p + (q - p) * (f - i);
   });

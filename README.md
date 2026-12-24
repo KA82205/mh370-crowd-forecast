@@ -20,9 +20,9 @@ Where did flight MH370 go down? This site pools the published guesses into one f
 | Last checked | December 24, 2026 |
 <!-- end -->
 
-The guesses are as of December 23, 2026. The table, the ship and the scanned area update by themselves.
+The guesses are as of December 24, 2026. The table, the ship and the scanned area update by themselves.
 
-**What to keep in mind.** The guesses all rest on the same few clues, so they could all be wrong together. How far to trust each clue, the chance of a long glide, how far the fuel could stretch and how often sonar misses a wreck are judgment calls. This is a hobby project. No search team or investigator has checked it.
+**What to keep in mind.** Almost all the guesses rest on the same few clues, so they could be wrong together. How far to trust each clue, the chance of a long glide, how far the fuel could stretch and how often sonar misses a wreck are judgment calls. This is a hobby project. No search team or investigator has checked it.
 
 ## How it works
 
@@ -48,7 +48,7 @@ New guesses from experts are still added by hand.
 | | |
 |---|---|
 | `docs/index.html` | both pages |
-| `docs/data.js` | the 31 published guesses with their sources, the 7th arc, the scanned seabed, the flight that night, the wreckage and the coastline |
+| `docs/data.js` | the 32 published guesses with their sources, the 7th arc, the scanned seabed, the flight that night, the wreckage and the coastline |
 | `docs/guesses.csv` | the same guesses as a spreadsheet |
 | `docs/model.js` | the forecast |
 | `docs/live.js` | the search ship and this season's scans, written by `update.js` |

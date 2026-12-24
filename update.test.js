@@ -55,6 +55,14 @@ test('older or much smaller data never replaces what the site has', () => {
   assert.equal(merge(was, s, { ...big, to: '2026-12-20' }).season, big);
   assert.equal(merge(null, s, small).season, small);
 });
+test('the site counts its guesses right', () => {
+  const said = (f, re) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(re)].map(m => Number(m[1])), teams = S.latest().length;
+  const counts = said('docs/index.html', /\b(\d+) (?:expert guesses|guesses come from)/g);
+  assert.ok(counts.length >= 3 && counts.every(n => n === teams), `the page says ${counts}, the data holds ${teams}`);
+  const kinds = said('docs/index.html', /<p>(\d+) guess(?:es)?[.,]/g);
+  assert.deepEqual(kinds, ['path', 'drift', 'radio', 'other'].map(k => S.latest().filter(g => g.kind === k).length));
+  assert.deepEqual(said('README.md', /the (\d+) published guesses/g), [S.GUESSES.length]);
+});
 test('no odds land where the fuel could not take the plane', () => {
   const post = S.pool({ path: 0.9, drift: 0.85, radio: 0.1, other: 0.03 }), share = (a, b) => post.reduce((s, v, i) => s + (S.LATS[i] >= a && S.LATS[i] < b ? v : 0), 0);
   assert.equal(share(39.95, 42), 0);

@@ -18,7 +18,7 @@ const FIRST_WEEK = 0.2;
 function site(live) {
   const box = vm.createContext({ console });
   vm.runInContext([fs.readFileSync(AT('docs/data.js'), 'utf8'), live ? `const LIVE=${JSON.stringify(live)};` : '', fs.readFileSync(AT('docs/model.js'), 'utf8'),
-    'globalThis.S = { GRID, ROWS, COLS, CELLS, CELL_KM2, CLUES, START, LATS, place, pool, forecast, bestBoxes };'].join('\n'), box);
+    'globalThis.S = { GRID, ROWS, COLS, CELLS, CELL_KM2, CLUES, START, LATS, GUESSES, latest, place, pool, forecast, bestBoxes };'].join('\n'), box);
   return box.S;
 }
 const oldLive = () => { try { return vm.runInNewContext(fs.readFileSync(AT('docs/live.js'), 'utf8') + ';LIVE'); } catch { return null; } };
