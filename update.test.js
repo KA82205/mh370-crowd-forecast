@@ -55,6 +55,11 @@ test('older or much smaller data never replaces what the site has', () => {
   assert.equal(merge(was, s, { ...big, to: '2026-12-20' }).season, big);
   assert.equal(merge(null, s, small).season, small);
 });
+test('the page reads the ship the way the job does', () => {
+  const page = fs.readFileSync(path.join(__dirname, 'docs/index.html'), 'utf8'), spot = f => page.indexOf(`<script src="${f}`);
+  assert.ok(spot('model.js') > 0 && spot('ship.js') > spot('model.js') && spot('map.js') > spot('ship.js'));
+  assert.equal(readShip, require('./docs/ship.js').readShip);
+});
 test('the site counts its guesses right', () => {
   const said = (f, re) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(re)].map(m => Number(m[1])), teams = S.latest().length;
   const counts = said('docs/index.html', /\b(\d+) (?:expert guesses|guesses come from)/g);

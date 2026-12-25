@@ -44,7 +44,19 @@ const text = (x, y, s, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"
 const curve = p => `M${p[0]}` + p.slice(1).map(([x, y], i) => { const [u, v] = p[i + 2] || [x, y]; return `Q${x.toFixed(1)},${y.toFixed(1)} ${((x + u) / 2).toFixed(1)},${((y + v) / 2).toFixed(1)}`; }).join('');
 
 // The search ship and the seabed it has worked on this season, from live.js. SHIP_HERE: is it in the search region?
-const SHIP = NOW?.ship, SEASON = NOW?.season, SHIP_HERE = !!SHIP && SHIP.at[0] > 30 && SHIP.at[0] < 40 && SHIP.at[1] > 88 && SHIP.at[1] < 100;
+const SEASON = NOW?.season, onShip = [];       // onShip: what each page does after we asked about the ship; "moved" is true if there was news
+let SHIP = NOW?.ship, SHIP_HERE = !!SHIP && inRegion(SHIP.at), asked = 0;
+// Ask for the ship's newest spot, at most every ten minutes. With no answer, or an odd one, the spot from live.js stays.
+async function askShip() {
+  if (!NOW?.auto || !SHIP || document.hidden || Date.now() - asked < 6e5) return;
+  asked = Date.now();
+  let moved = false;
+  try {
+    const s = readShip(await (await fetch(SHIP_FILE, { signal: AbortSignal.timeout(15e3) })).json());
+    if (Date.parse(s.seen) > Date.parse(SHIP.seen)) { SHIP = s; SHIP_HERE = inRegion(s.at); moved = true; }
+  } catch {}
+  onShip.forEach(f => f(moved));
+}
 const BOAT = 'M1 13H39L34 22H6ZM8 12V5H20V12ZM11 4V0H14V4ZM25 12V9H32V12Z';
 const boat = (V, w) => `<path d="${BOAT}" transform="translate(${(V.X(SHIP.at[1]) - w / 2).toFixed(1)},${(V.Y(SHIP.at[0]) - w * 0.32).toFixed(1)}) scale(${w / 40})" fill="var(--ink)" stroke="var(--sea)" stroke-width="${160 / w}" stroke-linejoin="round" paint-order="stroke"/>`;
 const patch = (V, o) => `<path d="${SEASON.outline.flat().map(r => 'M' + r.map(q => V.P(q)).join('L') + 'Z').join('')}" fill-rule="evenodd" ${o}/>`;

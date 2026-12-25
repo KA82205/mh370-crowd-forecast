@@ -113,18 +113,22 @@ $('ship').hidden = !SHIP;
 document.querySelectorAll('.live').forEach(e => { e.hidden = !SHIP; });         // the links to it
 if (SHIP) {
   earlier = COVER[SCAN_KEYS[0]].map((v, i) => Math.max(v, COVER[SCAN_KEYS[1]][i], COVER[SCAN_KEYS[2]][i]));
-  const hours = (Date.now() - Date.parse(SHIP.seen)) / 36e5, mph = SHIP.knots === null ? NaN : SHIP.knots * 1.15078, gap = miles(SHIP.at, [bestLa, bestLo]);
-  const clock = iso => new Date(iso).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const fact = (id, big, more) => { $(id).innerHTML = `${big}<small>${more}</small>`; };
-  $('r-say').textContent = hours > 96 ? `We last heard from the search ship, ${SHIP.name}, on ${new Date(SHIP.seen).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : `The search ship, ${SHIP.name}, is ${SHIP_HERE ? 'in the search area' : 'away from the search area right now'}.`;
-  $('r-auto').innerHTML = NOW.auto ? 'This part updates by itself every few hours.' : `This copy shows how things looked on ${new Date(NOW.checked).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. <a href="https://ka82205.github.io/mh370-crowd-forecast/#ship" target="_blank" rel="noopener">The website</a> updates by itself.`;
-  fact('r-when', hours < 1.5 ? 'In the last hour' : hours < 36 ? `${Math.round(hours)} hours ago` : `${Math.round(hours / 24)} days ago`, `${clock(SHIP.seen)}, your time`);
-  fact('r-speed', mph >= 0 ? mph < 0.25 ? 'Not moving' : mph < 1.5 ? 'Barely moving' : mph < 5 ? 'Slow' : 'On the move' : 'Not known', mph >= 0.25 ? `${mph < 9.95 ? mph.toFixed(1) : Math.round(mph)} mph` : '');
-  fact('r-far', gap < 3 ? 'Right on it' : milesText(gap), gap < 3 ? '' : `to the ${wayTo(SHIP.at)}`);
-  fact('r-done', `${about((SEASON?.km2 ?? 0) * SQ_MI, 10)} square miles`, `of about ${about(CONTRACT_KM2 * SQ_MI, 100)} planned`);
-  $('r-checked').textContent = clock(NOW.checked);
-  if (SEASON) $('r-to').textContent = new Date(SEASON.to).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
-  $('r-map').querySelector('svg').setAttribute('aria-label', `Map of the search area west of Australia. ${SHIP_HERE ? `The search ship is ${milesText(gap)} ${wayTo(SHIP.at)} of our best spot.` : 'The search ship is not in the area.'}`);
+  const shipNews = () => {
+    const hours = (Date.now() - Date.parse(SHIP.seen)) / 36e5, mph = SHIP.knots === null ? NaN : SHIP.knots * 1.15078, gap = miles(SHIP.at, [bestLa, bestLo]);
+    const clock = iso => new Date(iso).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const fact = (id, big, more) => { $(id).innerHTML = `${big}<small>${more}</small>`; };
+    $('r-say').textContent = hours > 96 ? `We last heard from the search ship, ${SHIP.name}, on ${new Date(SHIP.seen).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : `The search ship, ${SHIP.name}, is ${SHIP_HERE ? 'in the search area' : 'away from the search area right now'}.`;
+    $('r-auto').innerHTML = NOW.auto ? 'This part updates by itself.' : `This copy shows how things looked on ${new Date(NOW.checked).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. <a href="https://ka82205.github.io/mh370-crowd-forecast/#ship" target="_blank" rel="noopener">The website</a> updates by itself.`;
+    fact('r-when', hours < 1.5 ? 'In the last hour' : hours < 36 ? `${Math.round(hours)} hours ago` : `${Math.round(hours / 24)} days ago`, `${clock(SHIP.seen)}, your time`);
+    fact('r-speed', mph >= 0 ? mph < 0.25 ? 'Not moving' : mph < 1.5 ? 'Barely moving' : mph < 5 ? 'Slow' : 'On the move' : 'Not known', mph >= 0.25 ? `${mph < 9.95 ? mph.toFixed(1) : Math.round(mph)} mph` : '');
+    fact('r-far', gap < 3 ? 'Right on it' : milesText(gap), gap < 3 ? '' : `to the ${wayTo(SHIP.at)}`);
+    fact('r-done', `${about((SEASON?.km2 ?? 0) * SQ_MI, 10)} square miles`, `of about ${about(CONTRACT_KM2 * SQ_MI, 100)} planned`);
+    $('r-checked').textContent = clock(NOW.checked);
+    if (SEASON) $('r-to').textContent = new Date(SEASON.to).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+    $('r-map').querySelector('svg').setAttribute('aria-label', `Map of the search area west of Australia. ${SHIP_HERE ? `The search ship is ${milesText(gap)} ${wayTo(SHIP.at)} of our best spot.` : 'The search ship is not in the area.'}`);
+  };
+  shipNews();
+  onShip.push(moved => { shipNews(); if (moved && ready.has('r-map')) draw['r-map'](); });
 }
 
 // ---------- three pictures ----------

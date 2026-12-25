@@ -37,6 +37,8 @@ Visits are counted with [Umami](https://umami.is), without cookies or anything p
 
 Every six hours a timed job (`.github/workflows/update.yml`) runs `update.js`. It reads two files from the MH370 Open Search Map: where the search ship is, and where it slowed down this season, which is the best public clue to what has been scanned. It checks them, lays the new ground on our grid, runs the forecast again, and saves `docs/live.js` and the table above. If a file is missing or looks wrong, the site stays as it was.
 
+GitHub can start that job hours late, so the page also asks the open map for the ship's newest spot itself when someone opens it, and every ten minutes after that.
+
 The outline shows more than was really scanned. By December 14 bad weather had held the ship to 2.7% of its planned lines, which works out to about 200 square kilometers, but it had gone slowly around a patch five times that size. So that first patch (`first-week.json`) counts for a fifth, and everything after it counts in full.
 
 New guesses from experts are still added by hand.
@@ -52,6 +54,7 @@ New guesses from experts are still added by hand.
 | `docs/guesses.csv` | the same guesses as a spreadsheet |
 | `docs/model.js` | the forecast |
 | `docs/live.js` | the search ship and this season's scans, written by `update.js` |
+| `docs/ship.js` | reads the ship's newest spot, for the page and for `update.js` |
 | `docs/map.js` | the map drawing that both pages share |
 | `docs/simple.js`, `docs/night.js` | the simple page and its map of the night |
 | `docs/nerds.js` | the page for nerds |

@@ -6,8 +6,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const AT = f => path.join(__dirname, f);
-const SOURCE = 'https://raw.githubusercontent.com/lilani-dk/mh370-open-search-map/main/layers/';
-const SEASON = '2026-27', REGION = { west: 88, east: 100, south: 30, north: 40 };      // the search region; latitudes are degrees south
+const { SHIP_FILE, REGION, readShip } = require('./docs/ship.js');      // the page reads the ship the same way
+const SOURCE = SHIP_FILE.replace(/[^/]+$/, '');
+const SEASON = '2026-27';
 const QUIET_HOURS = 20, ALARM_DAYS = 3;        // renew the "last checked" date about once a day; complain after three days without a good check
 
 // The search's progress report says 2.7% of the planned lines were done by December 14, which works out to about 200 square km. Bad weather
@@ -57,24 +58,7 @@ function pack(cells) {
 
 // ---------- reading and checking the two files ----------
 const fail = why => { throw new Error(why); };
-const day = /^\d{4}-\d\d-\d\d$/, minute = /^\d{4}-\d\d-\d\d \d\d:\d\d$/;
-function readShip(j, now = Date.now()) {
-  const list = (j?.features ?? []).filter(f => f.properties?.kind === 'ship-now' && f.geometry?.type === 'Point').map(f => {
-    const [lo, la] = f.geometry.coordinates, at = String(f.properties.seen_utc), seen = minute.test(at) ? Date.parse(at.replace(' ', 'T') + ':00Z') : NaN;
-    return { f, la: -la, lo, seen, name: String(f.properties.ship) };
-  }).filter(s => Number.isFinite(s.seen) && Math.abs(s.la) <= 90 && Math.abs(s.lo) <= 180 && s.seen < now + 36e5 && /^[A-Z0-9 -]{3,30}$/.test(s.name));
-  if (!list.length) fail('no ship position in the file');
-  const s = list.sort((a, b) => b.seen - a.seen)[0], knots = s.f.properties.speed_kn;
-  const route = j.features.find(f => f.properties?.kind === 'ship-route' && f.properties.ship === s.name)?.geometry?.coordinates ?? [];
-  const trail = [[]];                          // its recent path inside the search region, in pieces: a new one each time it comes back
-  for (const [lo, la] of route) {
-    if (!(lo > REGION.west && lo < REGION.east && -la > REGION.south && -la < REGION.north)) { if (trail.at(-1).length) trail.push([]); continue; }
-    const p = [+(-la).toFixed(2), +lo.toFixed(2)];
-    if (String(p) !== String(trail.at(-1).at(-1))) trail.at(-1).push(p);
-  }
-  return { name: s.name.replace(/[A-Z]+/g, w => w[0] + w.slice(1).toLowerCase()), at: [+s.la.toFixed(3), +s.lo.toFixed(3)], seen: new Date(s.seen).toISOString().slice(0, 16) + 'Z',
-    knots: typeof knots === 'number' && knots >= 0 && knots < 40 ? knots : null, trail: trail.filter(t => t.length > 1) };
-}
+const day = /^\d{4}-\d\d-\d\d$/;
 function readSeason(j) {
   const f = (j?.features ?? []).find(q => q.properties?.kind === 'ship-footprint') ?? fail('no outline of this season in the file');
   const polys = f.geometry?.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry?.type === 'MultiPolygon' ? f.geometry.coordinates : fail('the outline is not a polygon');

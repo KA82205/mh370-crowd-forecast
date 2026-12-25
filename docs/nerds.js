@@ -297,6 +297,7 @@ const sizer = new ResizeObserver(() => {
 });
 ['big', 'near', 'track'].forEach(i => sizer.observe($(i)));
 const repaint = () => { big.paint(); near.paint(); };
+onShip.push(moved => { if (moved) { $('k-ship').hidden = !SHIP_HERE; repaint(); } });
 const themer = new MutationObserver(repaint);
 themer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
