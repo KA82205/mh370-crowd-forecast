@@ -119,7 +119,7 @@ if (SHIP) {
     const fact = (id, big, more) => { $(id).innerHTML = `${big}<small>${more}</small>`; };
     $('r-say').textContent = hours > 96 ? `We last heard from the search ship, ${SHIP.name}, on ${new Date(SHIP.seen).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.` : `The search ship, ${SHIP.name}, is ${SHIP_HERE ? 'in the search area' : 'away from the search area right now'}.`;
     $('r-auto').innerHTML = NOW.auto ? 'This part updates by itself.' : `This copy shows how things looked on ${new Date(NOW.checked).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. <a href="https://ka82205.github.io/mh370-crowd-forecast/#ship" target="_blank" rel="noopener">The website</a> updates by itself.`;
-    fact('r-when', hours < 1.5 ? 'In the last hour' : hours < 36 ? `${Math.round(hours)} hours ago` : `${Math.round(hours / 24)} days ago`, `${clock(SHIP.seen)}, your time`);
+    fact('r-when', hours < 1 ? 'In the last hour' : hours < 1.5 ? 'About an hour ago' : hours < 36 ? `${Math.round(hours)} hours ago` : `${Math.round(hours / 24)} days ago`, `${clock(SHIP.seen)}, your time`);
     fact('r-speed', mph >= 0 ? mph < 0.25 ? 'Not moving' : mph < 1.5 ? 'Barely moving' : mph < 5 ? 'Slow' : 'On the move' : 'Not known', mph >= 0.25 ? `${mph < 9.95 ? mph.toFixed(1) : Math.round(mph)} mph` : '');
     fact('r-far', gap < 3 ? 'Right on it' : milesText(gap), gap < 3 ? '' : `to the ${wayTo(SHIP.at)}`);
     fact('r-done', `${about((SEASON?.km2 ?? 0) * SQ_MI, 10)} square miles`, `of about ${about(CONTRACT_KM2 * SQ_MI, 100)} planned`);
