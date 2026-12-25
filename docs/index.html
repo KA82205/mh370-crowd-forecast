@@ -24,6 +24,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4be075b2-958d-443d-b59a-8b27653af35e" data-domains="ka82205.github.io" data-do-not-track="true"></script>
 <script>try { if (/[?&]nocount\b/.test(location.search)) localStorage.setItem("umami.disabled", "1"); if (/[?&]count\b/.test(location.search)) localStorage.removeItem("umami.disabled"); } catch (e) {}
 addEventListener("hashchange", function () { setTimeout(function () { if (window.umami) umami.track(function (p) { return Object.assign({}, p, { url: location.href.replace(/#pin=.*/, "#pin"), title: document.title }); }); }, 300); });</script>
+<link rel="preload" href="https://raw.githubusercontent.com/lilani-dk/mh370-open-search-map/main/layers/oi-ship-live.geojson" as="fetch" crossorigin>
 <link rel="preload" href="fonts/fira-sans-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -498,10 +499,10 @@ summary::before{content:"+";font-size:22px;width:16px}details[open]>summary::bef
 </div>
 
 <script src="data.js?v=903ff69f"></script>
-<script src="live.js"></script>
+<script>document.write('<script src="live.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>');</script>
 <script src="model.js?v=3263aa65"></script>
 <script src="ship.js?v=10d5c086"></script>
-<script src="map.js?v=7b47c5de"></script>
+<script src="map.js?v=8f26b03f"></script>
 <script src="night.js?v=4c632030"></script>
 <script src="simple.js?v=4d716d77"></script>
 <script src="nerds.js?v=0f6a5a07"></script>

@@ -45,16 +45,24 @@ const curve = p => `M${p[0]}` + p.slice(1).map(([x, y], i) => { const [u, v] = p
 
 // The search ship and the seabed it has worked on this season, from live.js. SHIP_HERE: is it in the search region?
 const SEASON = NOW?.season, onShip = [];       // onShip: what each page does after we asked about the ship; "moved" is true if there was news
-let SHIP = NOW?.ship, SHIP_HERE = !!SHIP && inRegion(SHIP.at), asked = 0;
-// Ask for the ship's newest spot, at most every ten minutes. With no answer, or an odd one, the spot from live.js stays.
+let SHIP = NOW?.ship, SHIP_HERE = false, asked = 0;
+// Take a spot if it is newer than the one we have, and remember it in this browser, so the page never goes back in time when it is handed an old copy of live.js.
+function takeShip(s) {
+  const newer = !!s && s.seen > SHIP.seen && Array.isArray(s.trail) && s.at.every(Number.isFinite);
+  if (newer) SHIP = s;
+  SHIP_HERE = inRegion(SHIP.at);
+  try { localStorage.setItem('mh370-ship', JSON.stringify(SHIP)); } catch {}
+  return newer;
+}
+if (SHIP && !NOW.auto) SHIP_HERE = inRegion(SHIP.at);
+else if (SHIP) { let last = null; try { last = JSON.parse(localStorage.getItem('mh370-ship')); } catch {} takeShip(last); }
+// Ask for the ship's newest spot, at most every ten minutes. With no answer, or an odd one, what we have stays, and it asks again a minute later.
 async function askShip() {
   if (!NOW?.auto || !SHIP || document.hidden || Date.now() - asked < 6e5) return;
   asked = Date.now();
   let moved = false;
-  try {
-    const s = readShip(await (await fetch(SHIP_FILE, { signal: AbortSignal.timeout(15e3) })).json());
-    if (Date.parse(s.seen) > Date.parse(SHIP.seen)) { SHIP = s; SHIP_HERE = inRegion(s.at); moved = true; }
-  } catch {}
+  try { moved = takeShip(readShip(await (await fetch(SHIP_FILE, { signal: AbortSignal.timeout(15e3) })).json())); }
+  catch { asked -= 54e4; }
   onShip.forEach(f => f(moved));
 }
 const BOAT = 'M1 13H39L34 22H6ZM8 12V5H20V12ZM11 4V0H14V4ZM25 12V9H32V12Z';
