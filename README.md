@@ -15,8 +15,8 @@ Where did flight MH370 go down? This site pools the published guesses into one f
 |---|---|
 | Best guess | near 34°S, about 1,200 miles west of Perth, Australia |
 | 8 in 10 range | 31°S to 37°S along the 7th arc, the line where the plane's last satellite signal puts it |
-| Best spot nobody has scanned | around 33.9°S, 95.4°E, with about 1% of the odds |
-| Chance the rest of this season's search finds it | about 1 in 18 |
+| Best spot nobody has scanned | around 33.7°S, 95.5°E, with about 1% of the odds |
+| Chance the rest of this season's search finds it | about 1 in 19 |
 | Last checked | December 29, 2026 |
 <!-- end -->
 
