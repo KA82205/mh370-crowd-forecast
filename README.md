@@ -17,7 +17,7 @@ Where did flight MH370 go down? This site pools the published guesses into one f
 | 8 in 10 range | 31°S to 37°S along the 7th arc, the line where the plane's last satellite signal puts it |
 | Best spot nobody has scanned | around 33.7°S, 95.5°E, with about 1% of the odds |
 | Chance the rest of this season's search finds it | about 1 in 20 |
-| Last checked | December 30, 2026 |
+| Last checked | December 31, 2026 |
 <!-- end -->
 
 The guesses are as of December 24, 2026. The table, the ship and the scanned area update by themselves.
